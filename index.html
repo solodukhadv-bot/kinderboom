@@ -366,6 +366,34 @@
     .sum-box-label { font-size: 11px; color: var(--muted); font-weight: 600; }
     .sum-box-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
 
+    /* Переключатель Отчет 1 / Отчет 2 */
+    .rep-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rep-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .rep-tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
     .report-pre {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -391,6 +419,7 @@
 
     .action-btn.primary { background: var(--primary); color: #fff; }
     .action-btn.success { background: var(--cash); color: #fff; }
+    .action-btn.dark { background: #1e293b; color: #fff; }
     .action-btn.danger { background: #fee2e2; color: var(--danger); }
 
     .log-item {
@@ -404,13 +433,7 @@
     }
 
     .log-item:last-child { border-bottom: none; }
-
-    .log-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .log-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .log-del-btn {
       border: 1px solid #fecaca;
@@ -473,6 +496,63 @@
     }
 
     .toast.show { opacity: 1; }
+
+    /* Модальное окно печатного бланка Word */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .modal-overlay.visible { display: block; }
+
+    .print-sheet {
+      background: #fff;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 12px;
+      color: #000;
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    .word-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .word-table th, .word-table td {
+      border: 1.5px solid #000;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .word-table th { font-weight: bold; font-size: 15px; }
+    .word-bold { font-weight: bold; }
+    .word-u { text-decoration: underline; }
+
+    .word-footer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      line-height: 1.6;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printModal, #printModal * { visibility: visible; }
+      #printModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -601,11 +681,19 @@
           </div>
         </div>
 
-        <div class="section-label">Отчет за смену</div>
+        <div class="section-label">Администратор-кассир</div>
+        <input type="text" id="adminNameInput" placeholder="Например: Данил С." style="margin-bottom: 12px;" oninput="saveAdminName()" />
+
+        <div class="rep-switch">
+          <button type="button" class="rep-tab-btn active" id="repMode1Btn" onclick="setReportMode(1)">Отчет 1 (Общий)</button>
+          <button type="button" class="rep-tab-btn" id="repMode2Btn" onclick="setReportMode(2)">Отчет 2 (Нал / Безнал)</button>
+        </div>
+
         <pre class="report-pre" id="reportPreview"></pre>
 
-        <button type="button" class="action-btn success" onclick="sendReportToTelegramNow()">📤 Отправить отчет в Telegram</button>
-        <button type="button" class="action-btn primary" onclick="copyReport()">📋 Скопировать текст отчета</button>
+        <button type="button" class="action-btn dark" onclick="openWordSheet()">🖨 Печатный бланк (как в Word)</button>
+        <button type="button" class="action-btn success" onclick="sendReportToTelegramNow()">📤 Отправить оба отчета в Telegram</button>
+        <button type="button" class="action-btn primary" onclick="copyReport()">📋 Скопировать выбранный отчет</button>
         <button type="button" class="action-btn danger" onclick="resetShift()">🗑 Начать новую смену</button>
       </div>
 
@@ -613,6 +701,17 @@
         <div class="section-label">Операции за смену (<span id="opsCountVal">0</span>)</div>
         <div id="historyList"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПЕЧАТНОГО БЛАНКА (КАК В WORD) -->
+  <div class="modal-overlay" id="printModal">
+    <div class="print-sheet">
+      <div class="no-print" style="display: flex; gap: 8px; margin-bottom: 14px;">
+        <button type="button" class="action-btn primary" style="margin: 0;" onclick="window.print()">🖨 Распечатать / PDF</button>
+        <button type="button" class="action-btn danger" style="margin: 0; width: 120px;" onclick="closeWordSheet()">Закрыть</button>
+      </div>
+      <div id="wordSheetContent"></div>
     </div>
   </div>
 
@@ -634,7 +733,6 @@
   </nav>
 
   <script>
-    // ВСТАВЬТЕ СЮДА ССЫЛКУ /exec ИЗ GOOGLE APPS SCRIPT:
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGXQ7NUZQp9YLtISdRMSFBTGOOXE-iwUrzD33OJYZjVacWOCWMiOznUHnyV8GQPZfwkQ/exec";
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -646,6 +744,7 @@
 
     const now = new Date();
     const todayStr = now.toLocaleDateString("ru-RU");
+    const shortDateStr = todayStr.slice(0, 5);
     document.getElementById("todayDateLabel").textContent = todayStr;
     let isWeekend = (now.getDay() === 0 || now.getDay() === 6);
 
@@ -673,8 +772,10 @@
     let kidsCount = 1;
     let parentsCount = 1;
     let currentProofBase64 = "";
+    let reportMode = 1;
 
     const STORAGE_KEY = "kassa_shift_pro_" + todayStr;
+    const ADMIN_KEY = "kassa_admin_name";
     let shift = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
       transactions: [],
       pendingQueue: [],
@@ -682,9 +783,16 @@
     };
     if (!shift.timers) shift.timers = [];
 
+    document.getElementById("adminNameInput").value = localStorage.getItem(ADMIN_KEY) || "";
+    function saveAdminName() {
+      localStorage.setItem(ADMIN_KEY, document.getElementById("adminNameInput").value.trim());
+      if (document.getElementById("tab-report").classList.contains("active")) renderReportTab();
+    }
+
     function saveShift() { localStorage.setItem(STORAGE_KEY, JSON.stringify(shift)); }
     function haptic(type = "light") { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); }
     function formatNum(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+    function formatSpace(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -1149,85 +1257,302 @@
         return;
       }
       haptic("medium");
-      showToast("⏳ Отправляем отчет в Telegram...");
+      showToast("⏳ Отправляем оба отчета в Telegram...");
+      const adminName = document.getElementById("adminNameInput").value.trim();
       try {
         await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "report" })
+          body: JSON.stringify({ action: "report", adminName: adminName })
         });
-        showToast("✅ Отчет отправлен в Telegram");
+        showToast("✅ Оба отчета отправлены в Telegram");
       } catch (e) {
         showToast("Ошибка сети при отправке");
       }
     }
 
-    function buildReportData() {
-      const stats = {
-        unlim_cnt: 0, unlim_sum: 0, fam_cnt: 0, fam_sum: 0, bday_cnt: 0, bday_sum: 0,
-        staff_cnt: 0, staff_sum: 0, spec_cnt: 0, spec_sum: 0, banquet_sum: 0, parents: 0,
-        sand_cnt: 0, sand_sum: 0, fish_cnt: 0, fish_sum: 0, t30_cnt: 0, t30_sum: 0,
-        t60_cnt: 0, t60_sum: 0, ten30_cnt: 0, ten30_sum: 0, ten60_cnt: 0, ten60_sum: 0,
-        socks_cnt: 0, socks_sum: 0, ball_cnt: 0, ball_sum: 0, cashTotal: 0, cardTotal: 0
+    function setReportMode(mode) {
+      haptic("light");
+      reportMode = mode;
+      document.getElementById("repMode1Btn").classList.toggle("active", mode === 1);
+      document.getElementById("repMode2Btn").classList.toggle("active", mode === 2);
+      renderReportTab();
+    }
+
+    function computeDetailedStats() {
+      const initPay = () => ({ cashCnt: 0, cashSum: 0, cardCnt: 0, cardSum: 0 });
+      const s = {
+        unlimited: initPay(),
+        large_family: initPay(),
+        birthday: initPay(),
+        staff: initPay(),
+        special: initPay(),
+        banquet: initPay(),
+        parents: 0,
+        sand: initPay(),
+        fish: initPay(),
+        table_30: initPay(),
+        table_60: initPay(),
+        tennis_30: initPay(),
+        tennis_60: initPay(),
+        socks: initPay(),
+        lost_ball: initPay(),
+        cashTotal: 0,
+        cardTotal: 0
       };
 
       shift.transactions.forEach(tx => {
-        if (tx.paymentType === "Нал") stats.cashTotal += tx.amount;
-        else stats.cardTotal += tx.amount;
-        stats.parents += (tx.parentsCount || 0);
+        const isCash = (tx.paymentType === "Нал");
+        if (isCash) s.cashTotal += tx.amount;
+        else s.cardTotal += tx.amount;
+        s.parents += (tx.parentsCount || 0);
 
-        switch (tx.tariffId) {
-          case "unlimited": stats.unlim_cnt += tx.kidsCount; stats.unlim_sum += tx.amount; break;
-          case "large_family": stats.fam_cnt += tx.kidsCount; stats.fam_sum += tx.amount; break;
-          case "birthday": stats.bday_cnt += tx.kidsCount; stats.bday_sum += tx.amount; break;
-          case "staff": stats.staff_cnt += tx.kidsCount; stats.staff_sum += tx.amount; break;
-          case "special": stats.spec_cnt += tx.kidsCount; stats.spec_sum += tx.amount; break;
-          case "banquet": stats.banquet_sum += tx.amount; break;
-          case "sand": stats.sand_cnt += 1; stats.sand_sum += tx.amount; break;
-          case "fish": stats.fish_cnt += 1; stats.fish_sum += tx.amount; break;
-          case "table_30": stats.t30_cnt += 1; stats.t30_sum += tx.amount; break;
-          case "table_60": stats.t60_cnt += 1; stats.t60_sum += tx.amount; break;
-          case "tennis_30": stats.ten30_cnt += 1; stats.ten30_sum += tx.amount; break;
-          case "tennis_60": stats.ten60_cnt += 1; stats.ten60_sum += tx.amount; break;
-          case "socks": stats.socks_cnt += 1; stats.socks_sum += tx.amount; break;
-          case "lost_ball": stats.ball_cnt += 1; stats.ball_sum += tx.amount; break;
+        const item = s[tx.tariffId];
+        if (!item) return;
+        const cnt = (tx.category === "Игровая" && tx.tariffId !== "banquet") ? (tx.kidsCount || 0) : 1;
+        if (isCash) {
+          item.cashCnt += cnt;
+          item.cashSum += tx.amount;
+        } else {
+          item.cardCnt += cnt;
+          item.cardSum += tx.amount;
         }
       });
 
-      const basePrice = isWeekend ? "3000" : "2500";
-      const line = (label, p, cnt, s) => cnt === 0 ? `${label}: ${p}*-` : `${label}: ${p}*${cnt}=${formatNum(s)}`;
-      const totalKids = stats.unlim_cnt + stats.fam_cnt + stats.bday_cnt + stats.staff_cnt + stats.spec_cnt;
-      const gameTotal = stats.unlim_sum + stats.fam_sum + stats.bday_sum + stats.staff_sum + stats.spec_sum + stats.banquet_sum;
-      const extraTotal = stats.sand_sum + stats.fish_sum + stats.t30_sum + stats.t60_sum + stats.ten30_sum + stats.ten60_sum + stats.socks_sum + stats.ball_sum;
-      const grandTotal = gameTotal + extraTotal;
-      const banquetLine = stats.banquet_sum > 0 ? `Банкет-${formatNum(stats.banquet_sum)}` : "Банкет-";
+      return s;
+    }
 
-      const text =
+    function buildReportData() {
+      const s = computeDetailedStats();
+      const basePrice = isWeekend ? "3000" : "2500";
+      const p25 = isWeekend ? "2250" : "1875";
+      const p50 = isWeekend ? "1500" : "1250";
+
+      const totCnt = it => it.cashCnt + it.cardCnt;
+      const totSum = it => it.cashSum + it.cardSum;
+      const line = (label, p, it) => {
+        const c = totCnt(it);
+        return c === 0 ? `${label}: ${p}*-` : `${label}: ${p}*${c}=${formatNum(totSum(it))}`;
+      };
+
+      const splitLine = (label, priceStr, it) => {
+        const cPart = it.cashCnt > 0 ? `${priceStr}*${it.cashCnt}=${formatNum(it.cashSum)}` : "0";
+        const bPart = it.cardCnt > 0 ? `${priceStr}*${it.cardCnt}=${formatNum(it.cardSum)}` : "0";
+        return `${label}: Нал ${cPart} | Безнал ${bPart}`;
+      };
+
+      const totalKids = totCnt(s.unlimited) + totCnt(s.large_family) + totCnt(s.birthday) + totCnt(s.staff) + totCnt(s.special);
+      const gameCash = s.unlimited.cashSum + s.large_family.cashSum + s.birthday.cashSum + s.staff.cashSum + s.special.cashSum + s.banquet.cashSum;
+      const gameCard = s.unlimited.cardSum + s.large_family.cardSum + s.birthday.cardSum + s.staff.cardSum + s.special.cardSum + s.banquet.cardSum;
+      const gameTotal = gameCash + gameCard;
+
+      const extraCash = s.sand.cashSum + s.fish.cashSum + s.table_30.cashSum + s.table_60.cashSum + s.tennis_30.cashSum + s.tennis_60.cashSum + s.socks.cashSum + s.lost_ball.cashSum;
+      const extraCard = s.sand.cardSum + s.fish.cardSum + s.table_30.cardSum + s.table_60.cardSum + s.tennis_30.cardSum + s.tennis_60.cardSum + s.socks.cardSum + s.lost_ball.cardSum;
+      const extraTotal = extraCash + extraCard;
+
+      const grandTotal = gameTotal + extraTotal;
+      const banquetLine = totSum(s.banquet) > 0 ? `Банкет-${formatNum(totSum(s.banquet))}` : "Банкет-";
+      const adminName = document.getElementById("adminNameInput").value.trim();
+
+      const text1 =
         `*${todayStr}*\n` +
-        `${line("Безлимит", basePrice, stats.unlim_cnt, stats.unlim_sum)}\n` +
-        `${line("Скидка многодетным", "25%", stats.fam_cnt, stats.fam_sum)}\n` +
-        `${line("Скидка имениннику", "25%", stats.bday_cnt, stats.bday_sum)}\n` +
-        `${line("Скидка сотрудникам", "50%", stats.staff_cnt, stats.staff_sum)}\n` +
-        `${line("Особенные  дети", "50%", stats.spec_cnt, stats.spec_sum)}\n\n` +
+        `${line("Безлимит", basePrice, s.unlimited)}\n` +
+        `${line("Скидка многодетным", "25%", s.large_family)}\n` +
+        `${line("Скидка имениннику", "25%", s.birthday)}\n` +
+        `${line("Скидка сотрудникам", "50%", s.staff)}\n` +
+        `${line("Особенные  дети", "50%", s.special)}\n\n` +
         `${banquetLine}\n\n\n` +
         `Общее количество детей:${totalKids}\n` +
-        `Количество родит:${stats.parents}\n\n` +
+        `Количество родит:${s.parents}\n\n` +
         `*Итог: ${formatNum(gameTotal)}тг*\n\n\n` +
-        `${line("Песок", "700тг", stats.sand_cnt, stats.sand_sum)}\n` +
-        `${line("Рыбка", "700тг", stats.fish_cnt, stats.fish_sum)}\n` +
-        `${line("Аренда теннисного стола 30 минут", "500", stats.t30_cnt, stats.t30_sum)}\n` +
-        `${line("Аренда теннисного стола 60 минут", "700", stats.t60_cnt, stats.t60_sum)}\n` +
+        `${line("Песок", "700тг", s.sand)}\n` +
+        `${line("Рыбка", "700тг", s.fish)}\n` +
+        `${line("Аренда теннисного стола 30 минут", "500", s.table_30)}\n` +
+        `${line("Аренда теннисного стола 60 минут", "700", s.table_60)}\n` +
         `Настольный теннис:\n` +
-        `${line("30 минут", "700", stats.ten30_cnt, stats.ten30_sum)}\n` +
+        `${line("30 минут", "700", s.tennis_30)}\n` +
         `Настольный теннис:\n` +
-        `${line("60 минут", "1000", stats.ten60_cnt, stats.ten60_sum)}\n` +
-        `${line("Носки", "400", stats.socks_cnt, stats.socks_sum)}\n\n \n` +
-        `${line("Утеря шарик теннисный", "500", stats.ball_cnt, stats.ball_sum)}\n\n` +
+        `${line("60 минут", "1000", s.tennis_60)}\n` +
+        `${line("Носки", "400", s.socks)}\n\n \n` +
+        `${line("Утеря шарик теннисный", "500", s.lost_ball)}\n\n` +
         `*Итог: ${formatNum(extraTotal)}тг* \n\n` +
         `*Итоговая сумма: ${formatNum(grandTotal)}тг*`;
 
-      return { text, cashTotal: stats.cashTotal, cardTotal: stats.cardTotal, grandTotal };
+      const rpCashCnt = s.fish.cashCnt + s.sand.cashCnt;
+      const rpCashSum = s.fish.cashSum + s.sand.cashSum;
+      const rpCardCnt = s.fish.cardCnt + s.sand.cardCnt;
+      const rpCardSum = s.fish.cardSum + s.sand.cardSum;
+
+      const text2 =
+        `ОТЧЕТ НАЛ / БЕЗНАЛ (дата: ${shortDateStr})\n\n` +
+        `--- ИГРОВАЯ ЗОНА ---\n` +
+        `${splitLine("Без скидки", basePrice, s.unlimited)}\n` +
+        `${splitLine("Мнг 25%", p25, s.large_family)}\n` +
+        `${splitLine("Именинник 25%", p25, s.birthday)}\n` +
+        `${splitLine("Особ 50%", p50, s.special)}\n` +
+        `${splitLine("Сотрудники 50%", p50, s.staff)}\n` +
+        `Банкет: Нал ${formatNum(s.banquet.cashSum)} | Безнал ${formatNum(s.banquet.cardSum)}\n` +
+        `Нал д - ${formatSpace(gameCash)} тг\n` +
+        `Без д - ${formatSpace(gameCard)} тг\n` +
+        `Итог - ${formatSpace(gameTotal)} тг\n\n` +
+        `--- ДОП. УСЛУГИ ---\n` +
+        `${splitLine("Теннис 30 мин", "500", s.table_30)}\n` +
+        `${splitLine("Теннис 60 мин", "700", s.table_60)}\n` +
+        `${splitLine("Н/теннис 30 мин", "700", s.tennis_30)}\n` +
+        `${splitLine("Н/теннис 60 мин", "1000", s.tennis_60)}\n` +
+        `Рыбка, песок: Нал ${rpCashCnt > 0 ? `700*${rpCashCnt}=${formatNum(rpCashSum)}` : "0"} | Безнал ${rpCardCnt > 0 ? `700*${rpCardCnt}=${formatNum(rpCardSum)}` : "0"}\n` +
+        `${splitLine("Носки", "400", s.socks)}\n` +
+        `${splitLine("Утеря шарика", "500", s.lost_ball)}\n` +
+        `Нал р,п - ${formatSpace(extraCash)} тг\n` +
+        `Без р,п - ${formatSpace(extraCard)} тг\n` +
+        `Итог - ${formatSpace(extraTotal)} тг\n\n` +
+        `Общ. нал - ${formatSpace(s.cashTotal)} тг\n` +
+        `Общ. безнал - ${formatSpace(s.cardTotal)} тг\n` +
+        `Итог - ${formatSpace(grandTotal)} тг` +
+        (adminName ? `\nАдминистратор-кассир: ${adminName}` : "");
+
+      return {
+        text: reportMode === 1 ? text1 : text2,
+        cashTotal: s.cashTotal,
+        cardTotal: s.cardTotal,
+        grandTotal
+      };
+    }
+
+    function openWordSheet() {
+      haptic("medium");
+      const s = computeDetailedStats();
+      const basePrice = isWeekend ? 3000 : 2500;
+      const p25 = isWeekend ? 2250 : 1875;
+      const p50 = isWeekend ? 1500 : 1250;
+      const adminName = document.getElementById("adminNameInput").value.trim() || "________________";
+
+      const cellExpr = (price, cnt, sum) => cnt > 0 ? `${price}*${cnt}=${sum}` : "";
+
+      // Объединяем многодетных + именинников (оба 25%) и особенных + сотрудников (оба 50%) как в вашем бланке Word
+      const c25CashCnt = s.large_family.cashCnt + s.birthday.cashCnt;
+      const c25CashSum = s.large_family.cashSum + s.birthday.cashSum;
+      const c25CardCnt = s.large_family.cardCnt + s.birthday.cardCnt;
+      const c25CardSum = s.large_family.cardSum + s.birthday.cardSum;
+
+      const c50CashCnt = s.special.cashCnt + s.staff.cashCnt;
+      const c50CashSum = s.special.cashSum + s.staff.cashSum;
+      const c50CardCnt = s.special.cardCnt + s.staff.cardCnt;
+      const c50CardSum = s.special.cardSum + s.staff.cardSum;
+
+      const gameCash = s.unlimited.cashSum + c25CashSum + c50CashSum + s.banquet.cashSum;
+      const gameCard = s.unlimited.cardSum + c25CardSum + c50CardSum + s.banquet.cardSum;
+      const gameTotal = gameCash + gameCard;
+
+      const rpCashCnt = s.fish.cashCnt + s.sand.cashCnt;
+      const rpCashSum = s.fish.cashSum + s.sand.cashSum;
+      const rpCardCnt = s.fish.cardCnt + s.sand.cardCnt;
+      const rpCardSum = s.fish.cardSum + s.sand.cardSum;
+
+      const tennisCashHtml =
+        `По 700*${s.tennis_30.cashCnt > 0 ? `${s.tennis_30.cashCnt}=${s.tennis_30.cashSum}` : ""}<br>` +
+        `По 500*${s.table_30.cashCnt > 0 ? `${s.table_30.cashCnt}=${s.table_30.cashSum}` : ""}<br>` +
+        `По 1000*${s.tennis_60.cashCnt > 0 ? `${s.tennis_60.cashCnt}=${s.tennis_60.cashSum}` : ""}` +
+        (s.table_60.cashCnt > 0 ? `<br>По 700(60)*${s.table_60.cashCnt}=${s.table_60.cashSum}` : "");
+
+      const tennisCardHtml =
+        `1000*${s.tennis_60.cardCnt > 0 ? `${s.tennis_60.cardCnt}=${s.tennis_60.cardSum}` : ""}<br>` +
+        `500*${s.table_30.cardCnt > 0 ? `${s.table_30.cardCnt}=${s.table_30.cardSum}` : ""}<br>` +
+        `700*${s.tennis_30.cardCnt > 0 ? `${s.tennis_30.cardCnt}=${s.tennis_30.cardSum}` : ""}` +
+        (s.table_60.cardCnt > 0 ? `<br>700(60)*${s.table_60.cardCnt}=${s.table_60.cardSum}` : "");
+
+      const extraCash = s.tennis_30.cashSum + s.table_30.cashSum + s.tennis_60.cashSum + s.table_60.cashSum + rpCashSum + s.socks.cashSum + s.lost_ball.cashSum;
+      const extraCard = s.tennis_30.cardSum + s.table_30.cardSum + s.tennis_60.cardSum + s.table_60.cardSum + rpCardSum + s.socks.cardSum + s.lost_ball.cardSum;
+      const extraTotal = extraCash + extraCard;
+      const grandTotal = gameTotal + extraTotal;
+
+      document.getElementById("wordSheetContent").innerHTML = `
+        <table class="word-table">
+          <thead>
+            <tr>
+              <th>дата:${shortDateStr}</th>
+              <th>Нал</th>
+              <th>Безнал</th>
+              <th>дата:${shortDateStr}</th>
+              <th>Нал</th>
+              <th>Безнал</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="word-bold">Без скидки</td>
+              <td>${cellExpr(basePrice, s.unlimited.cashCnt, s.unlimited.cashSum)}</td>
+              <td>${cellExpr(basePrice, s.unlimited.cardCnt, s.unlimited.cardSum)}</td>
+              <td class="word-bold">Теннис</td>
+              <td style="font-size: 12px;">${tennisCashHtml}</td>
+              <td style="font-size: 12px;">${tennisCardHtml}</td>
+            </tr>
+            <tr>
+              <td class="word-bold">Банкет:</td>
+              <td>${s.banquet.cashSum > 0 ? s.banquet.cashSum : ""}</td>
+              <td>${s.banquet.cardSum > 0 ? s.banquet.cardSum : ""}</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td class="word-bold"><span class="word-u">Мнг</span> 25%</td>
+              <td>${cellExpr(p25, c25CashCnt, c25CashSum)}</td>
+              <td>${cellExpr(p25, c25CardCnt, c25CardSum)}</td>
+              <td class="word-bold"><span class="word-u">Рыбка,песок</span></td>
+              <td>700*${rpCashCnt > 0 ? `${rpCashCnt}=${rpCashSum}` : ""}</td>
+              <td>700*${rpCardCnt > 0 ? `${rpCardCnt}=${rpCardSum}` : ""}</td>
+            </tr>
+            <tr>
+              <td class="word-bold">Особ 50%</td>
+              <td>${cellExpr(p50, c50CashCnt, c50CashSum)}</td>
+              <td>${cellExpr(p50, c50CardCnt, c50CardSum)}</td>
+              <td class="word-bold">носки</td>
+              <td>400*${s.socks.cashCnt > 0 ? `${s.socks.cashCnt}=${s.socks.cashSum}` : ""}</td>
+              <td>400*${s.socks.cardCnt > 0 ? `${s.socks.cardCnt}=${s.socks.cardSum}` : ""}</td>
+            </tr>
+            <tr>
+              <td class="word-bold">итог:</td>
+              <td class="word-bold">${gameCash}тг</td>
+              <td class="word-bold">${gameCard}тг</td>
+              <td class="word-bold">итог:</td>
+              <td class="word-bold">${extraCash}тг</td>
+              <td class="word-bold">${formatSpace(extraCard)}тг</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="word-footer-grid">
+          <div>
+            <div>Нал д-${formatSpace(gameCash)}тг</div>
+            <div>Без д-${formatSpace(gameCard)} тг</div>
+            <div>Итог-${gameTotal} тг</div>
+            <div>${formatSpace(gameTotal)}+${formatSpace(extraTotal)}=${formatSpace(grandTotal)} тг</div>
+            <div><span class="word-u">Общ.нал</span> -${formatSpace(s.cashTotal)}тг</div>
+            <div><span class="word-u">Общ.без нал</span> -${formatSpace(s.cardTotal)}тг</div>
+          </div>
+          <div>
+            <div>Нал <span class="word-u">р,п</span> -${formatSpace(extraCash)}тг</div>
+            <div>Без <span class="word-u">р,п</span>-${formatSpace(extraCard)}тг</div>
+            <div>итог- ${formatSpace(extraTotal)}тг</div>
+            <div>&nbsp;</div>
+            <div>&nbsp;</div>
+            <div>Итог-${formatSpace(grandTotal)}тг</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; font-size: 16px; font-weight: bold; line-height: 1.8;">
+          <div>Администратор-кассир: ${adminName}</div>
+          <div>Роспись администратора___________________________</div>
+        </div>
+      `;
+
+      document.getElementById("printModal").classList.add("visible");
+    }
+
+    function closeWordSheet() {
+      document.getElementById("printModal").classList.remove("visible");
     }
 
     function renderReportTab() {
