@@ -28,7 +28,7 @@
 
     body {
       margin: 0;
-      padding: 0 0 86px 0;
+      padding: 0 0 88px 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -48,17 +48,32 @@
       gap: 8px;
     }
 
-    .header-title { font-weight: 700; font-size: 16px; line-height: 1.2; }
-    .header-sub { font-size: 12px; color: var(--muted); }
+    .header-title { font-weight: 700; font-size: 15px; line-height: 1.2; }
+    .header-sub { font-size: 11.5px; color: var(--muted); }
     .badges { display: flex; align-items: center; gap: 6px; }
+
+    .admin-pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     .day-toggle {
       border: 1px solid var(--border);
       background: var(--primary-soft);
       color: var(--primary);
       font-weight: 700;
-      font-size: 12px;
-      padding: 6px 10px;
+      font-size: 11.5px;
+      padding: 5px 9px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -366,7 +381,7 @@
     .sum-box-label { font-size: 11px; color: var(--muted); font-weight: 600; }
     .sum-box-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
 
-    /* Переключатель Отчет 1 / Отчет 2 / Отчет 3 */
+    /* Переключатели вкладок отчетов и игрушек */
     .rep-switch {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -375,6 +390,10 @@
       padding: 4px;
       border-radius: 10px;
       margin-bottom: 10px;
+    }
+
+    .rep-switch.two-tabs {
+      grid-template-columns: repeat(2, 1fr);
     }
 
     .rep-tab-btn {
@@ -425,12 +444,13 @@
       padding: 0 10px;
     }
 
-    .print-btns-grid .action-btn { margin-bottom: 0; font-size: 13px; }
+    .print-btns-grid .action-btn { margin-bottom: 0; font-size: 12.5px; }
 
     .action-btn.primary { background: var(--primary); color: #fff; }
     .action-btn.success { background: var(--cash); color: #fff; }
     .action-btn.dark { background: #1e293b; color: #fff; }
     .action-btn.indigo { background: #4338ca; color: #fff; }
+    .action-btn.warn { background: #d97706; color: #fff; }
     .action-btn.danger { background: #fee2e2; color: var(--danger); }
 
     .log-item {
@@ -457,6 +477,48 @@
       cursor: pointer;
     }
 
+    /* Корзина и карточки игрушек */
+    .toy-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .toy-qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toy-add-btn {
+      height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .cart-bar {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .cart-bar.visible { display: block; }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -466,7 +528,7 @@
       background: var(--card);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 30;
     }
 
@@ -478,14 +540,15 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
+      padding: 0 2px;
     }
 
     .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-icon { font-size: 19px; line-height: 1; }
     .nav-sub { font-size: 10px; font-weight: 700; color: var(--cash); }
 
     .toast {
@@ -499,7 +562,7 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      z-index: 50;
+      z-index: 90;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
@@ -508,103 +571,47 @@
 
     .toast.show { opacity: 1; }
 
-    /* Модальное окно печатных бланков (Word и Excel) */
+    /* Модальное окно Kaspi QR */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.75);
       z-index: 100;
       overflow-y: auto;
-      padding: 12px;
+      padding: 14px;
+      align-items: center;
+      justify-content: center;
     }
 
-    .modal-overlay.visible { display: block; }
+    .modal-overlay.visible { display: flex; }
 
-    .print-sheet {
+    .qr-modal-box {
       background: #fff;
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 20px;
-      border-radius: 12px;
-      color: #000;
-      font-family: "Times New Roman", Times, serif;
-      overflow-x: auto;
-    }
-
-    .word-table {
       width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 14px;
-      font-size: 14px;
-    }
-
-    .word-table th, .word-table td {
-      border: 1.5px solid #000;
-      padding: 6px 8px;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .word-table th { font-weight: bold; font-size: 15px; }
-    .word-bold { font-weight: bold; }
-    .word-u { text-decoration: underline; }
-
-    .word-footer-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      font-size: 15px;
-      font-weight: bold;
-      line-height: 1.6;
-    }
-
-    /* Стили для Отчета №3 (Excel: Отчет по денежным средствам) */
-    .cash-doc-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 13px;
-    }
-
-    .cash-doc-table th, .cash-doc-table td {
-      border: 1.5px solid #000;
-      padding: 5px 6px;
+      max-width: 400px;
+      border-radius: 18px;
+      padding: 18px;
       text-align: center;
     }
 
-    .cash-doc-table td.left-col {
-      text-align: left;
-      padding-left: 8px;
-    }
-
-    .cash-doc-table th {
-      font-weight: bold;
+    .qr-img-wrap {
+      width: 240px;
+      height: 240px;
+      margin: 12px auto;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
       background: #f8fafc;
     }
 
-    .cash-summary-table {
-      width: 340px;
-      border-collapse: collapse;
-      margin-top: 14px;
-      font-size: 14px;
-      font-weight: bold;
-    }
-
-    .cash-summary-table td {
-      padding: 5px 4px;
-    }
-
-    .cash-summary-table td.val-col {
-      text-align: right;
-      width: 120px;
-    }
-
-    @media print {
-      body * { visibility: hidden; }
-      #printModal, #printModal * { visibility: visible; }
-      #printModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; }
-      .no-print { display: none !important; }
+    .qr-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
   </style>
 </head>
@@ -616,6 +623,7 @@
       <div class="header-sub" id="todayDateLabel"></div>
     </div>
     <div class="badges">
+      <button type="button" class="admin-pill" id="headerAdminPill" onclick="promptAdminName()">👤 Кассир</button>
       <button type="button" class="day-toggle" id="dayTypeBtn" onclick="toggleDayType()">Будни</button>
       <div class="sync-badge" id="syncBadge">Демо</div>
     </div>
@@ -624,7 +632,7 @@
   <div class="toast" id="toast">Сохранено</div>
 
   <div class="container">
-    <!-- ИГРОВАЯ -->
+    <!-- ВКЛАДКА 1: ИГРОВАЯ -->
     <div class="tab-panel active" id="tab-game">
       <div class="card">
         <div class="section-label">1. Данные посетителя</div>
@@ -696,7 +704,7 @@
       </div>
     </div>
 
-    <!-- ДОП. УСЛУГИ -->
+    <!-- ВКЛАДКА 2: ДОП. УСЛУГИ -->
     <div class="tab-panel" id="tab-services">
       <div class="timers-card" id="activeTimersCard">
         <div class="section-label" style="color: #b45309; margin-bottom: 4px;">⏱ Таймеры пинг-понга</div>
@@ -715,10 +723,90 @@
       <div class="services-grid" id="servicesGrid"></div>
     </div>
 
-    <!-- ИТОГИ -->
+    <!-- ВКЛАДКА 3: ИГРУШКИ (ДОП. ПРОДАЖИ — ОТДЕЛЬНЫЙ УЧЕТ) -->
+    <div class="tab-panel" id="tab-toys">
+      <div class="rep-switch two-tabs">
+        <button type="button" class="rep-tab-btn active" id="toySubSellBtn" onclick="setToySubTab('sell')">🧸 Продажа игрушек</button>
+        <button type="button" class="rep-tab-btn" id="toySubStockBtn" onclick="setToySubTab('stock')">📦 Склад и Рейтинг</button>
+      </div>
+
+      <!-- Подвкладка: Продажа -->
+      <div id="toy-panel-sell">
+        <div class="cart-bar" id="toyCartBar">
+          <div class="section-label" style="color: var(--primary);">Корзина покупателя</div>
+          <div id="toyCartItems" style="margin-bottom: 10px; font-size: 13px;"></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 16px; margin-bottom: 10px;">
+            <span>Итого к оплате:</span>
+            <span id="toyCartTotal">0 тг</span>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn card" onclick="openToyQrModal()">
+              <span>📱 ПОКАЗАТЬ QR</span>
+              <span style="font-size: 11px; opacity: 0.9;">Kaspi QR / Карта</span>
+            </button>
+            <button type="button" class="pay-btn cash" onclick="completeToySale('Нал')">
+              <span>💵 НАЛИЧНЫЕ</span>
+              <span style="font-size: 11px; opacity: 0.9;">Сразу провести</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">
+            <span>Каталог игрушек</span>
+            <button type="button" class="chip-btn" onclick="syncToysFromGoogle(true)" style="padding: 3px 8px; font-size: 11px;">🔄 Обновить</button>
+          </div>
+          <div class="input-wrap" style="margin-bottom: 10px;">
+            <input type="text" id="toySearchInput" placeholder="Быстрый поиск игрушки..." autocomplete="off" oninput="renderToysCatalog()" />
+          </div>
+          <div id="toysCatalogList"></div>
+        </div>
+      </div>
+
+      <!-- Подвкладка: Склад и Статистика продавцов -->
+      <div id="toy-panel-stock" style="display: none;">
+        <div class="card">
+          <div class="section-label">Стоимость склада в наличии</div>
+          <div class="summary-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="sum-box">
+              <div class="sum-box-label">Всего игрушек</div>
+              <div class="sum-box-val" id="stockTotalQtyVal">0 шт</div>
+            </div>
+            <div class="sum-box">
+              <div class="sum-box-label">На сумму</div>
+              <div class="sum-box-val" style="color: var(--primary);" id="stockTotalSumVal">0 тг</div>
+            </div>
+          </div>
+
+          <div class="section-label">Добавить игрушку / Приход на склад</div>
+          <div class="input-row">
+            <input type="text" id="newToyName" placeholder="Название игрушки" />
+          </div>
+          <div class="input-row two-col">
+            <input type="number" inputmode="numeric" id="newToyPrice" placeholder="Цена продажи (тг)" />
+            <input type="number" inputmode="numeric" id="newToyQty" placeholder="Количество (шт)" />
+          </div>
+          <button type="button" class="action-btn primary" onclick="addNewToyToStock()">➕ Сохранить на склад</button>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Настройка Kaspi QR для оплаты</div>
+          <input type="file" id="kaspiQrInput" accept="image/*" style="display: none;" onchange="uploadKaspiQrImage(event)" />
+          <button type="button" class="action-btn dark" onclick="document.getElementById('kaspiQrInput').click()">🖼 Загрузить фото вашего Kaspi QR</button>
+          <div id="qrSavedStatus" style="font-size: 12px; color: var(--muted); text-align: center;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Продажи администраторов (за смену)</div>
+          <div id="adminToyStatsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 4: ИТОГИ ОСНОВНОЙ КАССЫ -->
     <div class="tab-panel" id="tab-report">
       <div class="card">
-        <div class="section-label">Выручка за смену</div>
+        <div class="section-label">Выручка за смену (без игрушек)</div>
         <div class="summary-grid">
           <div class="sum-box">
             <div class="sum-box-label">Наличные</div>
@@ -734,8 +822,8 @@
           </div>
         </div>
 
-        <div class="section-label">Администратор-кассир</div>
-        <input type="text" id="adminNameInput" placeholder="Например: Данил С." style="margin-bottom: 12px;" oninput="saveAdminName()" />
+        <div class="section-label">Администратор-кассир (сохраняется под ваш Telegram)</div>
+        <input type="text" id="adminNameInput" placeholder="Введите ваше имя (например: Данил С.)" style="margin-bottom: 12px;" oninput="saveAdminName()" />
 
         <div class="rep-switch">
           <button type="button" class="rep-tab-btn active" id="repMode1Btn" onclick="setReportMode(1)">Отчет 1 (Общий)</button>
@@ -745,12 +833,13 @@
 
         <pre class="report-pre" id="reportPreview"></pre>
 
+        <div class="section-label">Скачать готовые PDF-бланки прямо в Telegram-чат</div>
         <div class="print-btns-grid">
-          <button type="button" class="action-btn dark" onclick="openWordSheet()">🖨 Бланк №2 (Word)</button>
-          <button type="button" class="action-btn indigo" onclick="openCashReportSheet()">🖨 Бланк №3 (Касса PDF)</button>
+          <button type="button" class="action-btn dark" onclick="requestPdfInTelegram('pdf_blank2')">📄 PDF Бланк №2</button>
+          <button type="button" class="action-btn indigo" onclick="requestPdfInTelegram('pdf_blank3')">📄 PDF Бланк №3</button>
         </div>
 
-        <button type="button" class="action-btn success" onclick="sendReportToTelegramNow()">📤 Отправить все отчеты в Telegram</button>
+        <button type="button" class="action-btn success" onclick="sendReportToTelegramNow()">📤 Отправить 3 текстовых отчета в Telegram</button>
         <button type="button" class="action-btn primary" onclick="copyReport()">📋 Скопировать выбранный отчет</button>
         <button type="button" class="action-btn danger" onclick="resetShift()">🗑 Начать новую смену</button>
       </div>
@@ -762,17 +851,24 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ПЕЧАТНЫХ БЛАНКОВ (PDF / ПРИНТЕР) -->
-  <div class="modal-overlay" id="printModal">
-    <div class="print-sheet">
-      <div class="no-print" style="display: flex; gap: 8px; margin-bottom: 14px;">
-        <button type="button" class="action-btn primary" style="margin: 0;" onclick="window.print()">🖨 Печать / Сохранить в PDF</button>
-        <button type="button" class="action-btn danger" style="margin: 0; width: 120px;" onclick="closePrintModal()">Закрыть</button>
+  <!-- МОДАЛЬНОЕ ОКНО KASPI QR ДЛЯ ИГРУШЕК -->
+  <div class="modal-overlay" id="toyQrModal">
+    <div class="qr-modal-box">
+      <div style="font-weight: 800; font-size: 18px; margin-bottom: 4px;">Оплата Kaspi QR</div>
+      <div style="font-size: 13px; color: var(--muted);" id="qrModalItemsDesc"></div>
+      <div style="font-size: 26px; font-weight: 900; color: var(--primary); margin: 8px 0;" id="qrModalAmount">0 тг</div>
+
+      <div class="qr-img-wrap" id="qrModalImgContainer">
+        <span style="font-size: 12px; color: var(--muted); padding: 12px;">Загрузите фото вашего Kaspi QR в разделе «Склад и Рейтинг» или покажите табличку на стойке</span>
       </div>
-      <div id="printSheetContent"></div>
+
+      <button type="button" class="action-btn primary" style="margin-bottom: 8px;" onclick="copyQrAmount()">📋 Скопировать сумму</button>
+      <button type="button" class="action-btn success" onclick="completeToySale('Kaspi QR')">✅ Оплата прошла (Записать)</button>
+      <button type="button" class="action-btn danger" style="margin-bottom: 0;" onclick="closeToyQrModal()">Отмена</button>
     </div>
   </div>
 
+  <!-- НИЖНЯЯ НАВИГАЦИЯ (4 ВКЛАДКИ) -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" id="nav-game" onclick="switchTab('game')">
       <span class="nav-icon">🎠</span>
@@ -780,8 +876,13 @@
     </button>
     <button type="button" class="nav-btn" id="nav-services" onclick="switchTab('services')">
       <span class="nav-icon">🏓</span>
-      <span>Доп. услуги</span>
+      <span>Услуги</span>
       <span class="nav-sub" id="navTimersBadge"></span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-toys" onclick="switchTab('toys')">
+      <span class="nav-icon">🧸</span>
+      <span>Игрушки</span>
+      <span class="nav-sub" id="navToysBadge"></span>
     </button>
     <button type="button" class="nav-btn" id="nav-report" onclick="switchTab('report')">
       <span class="nav-icon">📊</span>
@@ -805,6 +906,46 @@
     const shortDateStr = todayStr.slice(0, 5);
     document.getElementById("todayDateLabel").textContent = todayStr;
     let isWeekend = (now.getDay() === 0 || now.getDay() === 6);
+
+    // Привязка имени администратора к конкретному Telegram-аккаунту
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+    const tgUserId = tgUser ? String(tgUser.id) : "default_local";
+    const ADMIN_KEY = "kassa_admin_tg_" + tgUserId;
+
+    function initAdminProfile() {
+      let saved = localStorage.getItem(ADMIN_KEY);
+      if (!saved && tgUser) {
+        const full = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim();
+        if (full) {
+          saved = full;
+          localStorage.setItem(ADMIN_KEY, saved);
+        }
+      }
+      document.getElementById("adminNameInput").value = saved || "";
+      updateAdminPill();
+    }
+
+    function saveAdminName() {
+      const val = document.getElementById("adminNameInput").value.trim();
+      localStorage.setItem(ADMIN_KEY, val);
+      updateAdminPill();
+      if (document.getElementById("tab-report").classList.contains("active")) renderReportTab();
+    }
+
+    function updateAdminPill() {
+      const name = localStorage.getItem(ADMIN_KEY) || "Кассир";
+      document.getElementById("headerAdminPill").textContent = "👤 " + name;
+    }
+
+    function promptAdminName() {
+      const cur = localStorage.getItem(ADMIN_KEY) || "";
+      const next = prompt("Введите имя администратора (сохранится за вашим Telegram):", cur);
+      if (next !== null) {
+        document.getElementById("adminNameInput").value = next.trim();
+        saveAdminName();
+        showToast("✅ Имя администратора сохранено");
+      }
+    }
 
     const TARIFFS = [
       { id: "unlimited", name: "Безлимит", weekday: 2500, weekend: 3000, needsProof: false },
@@ -834,7 +975,6 @@
     let reportMode = 1;
 
     const STORAGE_KEY = "kassa_shift_pro_" + todayStr;
-    const ADMIN_KEY = "kassa_admin_name";
     let shift = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
       transactions: [],
       pendingQueue: [],
@@ -842,13 +982,26 @@
     };
     if (!shift.timers) shift.timers = [];
 
-    document.getElementById("adminNameInput").value = localStorage.getItem(ADMIN_KEY) || "";
-    function saveAdminName() {
-      localStorage.setItem(ADMIN_KEY, document.getElementById("adminNameInput").value.trim());
-      if (document.getElementById("tab-report").classList.contains("active")) renderReportTab();
-    }
+    // Изолированное хранилище для игрушек и склада
+    const TOY_STOCK_KEY = "kassa_toy_stock_v1";
+    const TOY_SALES_KEY = "kassa_toy_sales_" + todayStr;
+    const KASPI_QR_KEY = "kassa_kaspi_qr_img";
+
+    let toyStock = JSON.parse(localStorage.getItem(TOY_STOCK_KEY)) || [
+      { id: "toy_1", name: "Машинка инерционная", price: 1500, stock: 10 },
+      { id: "toy_2", name: "Мягкая игрушка мини", price: 2500, stock: 8 },
+      { id: "toy_3", name: "Слайм / Антистресс", price: 800, stock: 15 },
+      { id: "toy_4", name: "Набор для лепки", price: 2000, stock: 6 }
+    ];
+    let toySalesToday = JSON.parse(localStorage.getItem(TOY_SALES_KEY)) || [];
+    let toyCart = {};
 
     function saveShift() { localStorage.setItem(STORAGE_KEY, JSON.stringify(shift)); }
+    function saveToyData() {
+      localStorage.setItem(TOY_STOCK_KEY, JSON.stringify(toyStock));
+      localStorage.setItem(TOY_SALES_KEY, JSON.stringify(toySalesToday));
+    }
+
     function haptic(type = "light") { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); }
     function formatNum(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
     function formatSpace(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
@@ -858,7 +1011,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 1900);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2100);
     }
 
     function toggleClearBtn(inpId, btnId) {
@@ -923,6 +1076,10 @@
       let total = 0;
       shift.transactions.forEach(t => total += (t.amount || 0));
       document.getElementById("navTotalBadge").textContent = `${formatNum(total)} тг`;
+
+      let toySum = 0;
+      toySalesToday.forEach(s => toySum += (s.total || 0));
+      document.getElementById("navToysBadge").textContent = toySum > 0 ? `${formatNum(toySum)} тг` : "";
     }
 
     function updateDayToggleUI() {
@@ -1277,6 +1434,289 @@
       navBadge.style.color = expiredCount > 0 ? "var(--danger)" : "#d97706";
     }
 
+    // =========================================================================
+    // МОДУЛЬ 3: ИГРУШКИ (ДОП. ПРОДАЖИ, СКЛАД, KASPI QR)
+    // =========================================================================
+    function setToySubTab(sub) {
+      haptic("light");
+      document.getElementById("toySubSellBtn").classList.toggle("active", sub === "sell");
+      document.getElementById("toySubStockBtn").classList.toggle("active", sub === "stock");
+      document.getElementById("toy-panel-sell").style.display = sub === "sell" ? "block" : "none";
+      document.getElementById("toy-panel-stock").style.display = sub === "stock" ? "block" : "none";
+      if (sub === "stock") renderToyStockAndStats();
+    }
+
+    function renderToysCatalog() {
+      const q = document.getElementById("toySearchInput").value.trim().toLowerCase();
+      const list = document.getElementById("toysCatalogList");
+      const filtered = q ? toyStock.filter(t => t.name.toLowerCase().includes(q)) : toyStock;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="color: var(--muted); font-size: 13px; text-align: center; padding: 12px;">Игрушки не найдены</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const inCart = toyCart[t.id] || 0;
+        return `
+          <div class="toy-card">
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-weight: 700; font-size: 14px;">${t.name}</div>
+              <div style="font-size: 12px; color: var(--muted);">
+                <strong>${formatNum(t.price)} тг</strong> · Склад: ${t.stock} шт
+              </div>
+            </div>
+            <div class="toy-qty-controls">
+              ${inCart > 0 ? `
+                <button type="button" class="cnt-btn" onclick="changeToyCart('${t.id}', -1)">−</button>
+                <span class="cnt-val">${inCart}</span>
+                <button type="button" class="cnt-btn" onclick="changeToyCart('${t.id}', 1)">+</button>
+              ` : `
+                <button type="button" class="toy-add-btn" onclick="changeToyCart('${t.id}', 1)">+ В чек</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeToyCart(toyId, delta) {
+      haptic("light");
+      const cur = toyCart[toyId] || 0;
+      const next = Math.max(0, cur + delta);
+      if (next === 0) delete toyCart[toyId];
+      else toyCart[toyId] = next;
+      renderToysCatalog();
+      renderToyCart();
+    }
+
+    function renderToyCart() {
+      const bar = document.getElementById("toyCartBar");
+      const itemsEl = document.getElementById("toyCartItems");
+      const totalEl = document.getElementById("toyCartTotal");
+
+      const keys = Object.keys(toyCart);
+      if (keys.length === 0) {
+        bar.classList.remove("visible");
+        return;
+      }
+
+      bar.classList.add("visible");
+      let total = 0;
+      itemsEl.innerHTML = keys.map(id => {
+        const toy = toyStock.find(t => t.id === id);
+        if (!toy) return "";
+        const qty = toyCart[id];
+        const sum = toy.price * qty;
+        total += sum;
+        return `<div>• ${toy.name} × ${qty} шт = <strong>${formatNum(sum)} тг</strong></div>`;
+      }).join("");
+
+      totalEl.textContent = `${formatNum(total)} тг`;
+    }
+
+    function getToyCartSummary() {
+      const items = [];
+      let total = 0;
+      Object.keys(toyCart).forEach(id => {
+        const toy = toyStock.find(t => t.id === id);
+        if (toy) {
+          const qty = toyCart[id];
+          const sum = toy.price * qty;
+          total += sum;
+          items.push({ id: toy.id, name: toy.name, price: toy.price, qty, sum });
+        }
+      });
+      return { items, total };
+    }
+
+    function openToyQrModal() {
+      const summary = getToyCartSummary();
+      if (summary.total <= 0) return;
+      haptic("medium");
+
+      document.getElementById("qrModalAmount").textContent = `${formatSpace(summary.total)} тг`;
+      document.getElementById("qrModalItemsDesc").textContent = summary.items.map(i => `${i.name} (${i.qty} шт)`).join(", ");
+
+      const qrDataUrl = localStorage.getItem(KASPI_QR_KEY);
+      const imgWrap = document.getElementById("qrModalImgContainer");
+      if (qrDataUrl) {
+        imgWrap.innerHTML = `<img src="${qrDataUrl}" alt="Kaspi QR" />`;
+      } else {
+        imgWrap.innerHTML = `<span style="font-size: 12px; color: var(--muted); padding: 12px;">Фото Kaspi QR не загружено.<br>Покажите табличку QR на стойке.</span>`;
+      }
+
+      document.getElementById("toyQrModal").classList.add("visible");
+    }
+
+    function closeToyQrModal() {
+      document.getElementById("toyQrModal").classList.remove("visible");
+    }
+
+    function copyQrAmount() {
+      const summary = getToyCartSummary();
+      navigator.clipboard.writeText(String(summary.total)).then(() => showToast("📋 Сумма скопирована"));
+    }
+
+    function completeToySale(paymentType) {
+      const summary = getToyCartSummary();
+      if (summary.total <= 0) return;
+
+      const adminName = document.getElementById("adminNameInput").value.trim() || "Администратор";
+      haptic("medium");
+
+      // Списываем остатки со склада
+      summary.items.forEach(sold => {
+        const stockItem = toyStock.find(t => t.id === sold.id);
+        if (stockItem) stockItem.stock = Math.max(0, stockItem.stock - sold.qty);
+      });
+
+      const saleRecord = {
+        action: "toy_sale",
+        id: "toy_" + Date.now(),
+        time: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
+        adminName: adminName,
+        tgUserId: tgUserId,
+        items: summary.items,
+        total: summary.total,
+        paymentType: paymentType
+      };
+
+      toySalesToday.push(saleRecord);
+      toyCart = {};
+      saveToyData();
+
+      // Отправляем в изолированный месячный лист Google Таблицы
+      shift.pendingQueue.push(saleRecord);
+      saveShift();
+      flushQueueToGoogle();
+
+      closeToyQrModal();
+      renderToysCatalog();
+      renderToyCart();
+      updateNavTotals();
+      showToast(`🧸 Продано на ${formatNum(summary.total)} тг (${adminName})`);
+    }
+
+    function addNewToyToStock() {
+      const name = document.getElementById("newToyName").value.trim();
+      const price = Number(document.getElementById("newToyPrice").value || 0);
+      const qty = Number(document.getElementById("newToyQty").value || 0);
+
+      if (!name || price <= 0) {
+        showToast("Введите название и цену игрушки");
+        return;
+      }
+
+      haptic("medium");
+      let existing = toyStock.find(t => t.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.price = price;
+        existing.stock += qty;
+      } else {
+        existing = {
+          id: "toy_" + Date.now(),
+          name: name,
+          price: price,
+          stock: qty
+        };
+        toyStock.push(existing);
+      }
+
+      saveToyData();
+      shift.pendingQueue.push({ action: "toy_stock_upsert", item: existing });
+      saveShift();
+      flushQueueToGoogle();
+
+      document.getElementById("newToyName").value = "";
+      document.getElementById("newToyPrice").value = "";
+      document.getElementById("newToyQty").value = "";
+
+      renderToyStockAndStats();
+      renderToysCatalog();
+      showToast("✅ Склад игрушек обновлен");
+    }
+
+    function uploadKaspiQrImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const size = 500;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, size, size);
+          const ratio = Math.min(size / img.width, size / img.height);
+          const w = img.width * ratio;
+          const h = img.height * ratio;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          localStorage.setItem(KASPI_QR_KEY, canvas.toDataURL("image/jpeg", 0.85));
+          document.getElementById("qrSavedStatus").textContent = "✅ Kaspi QR сохранен на устройстве";
+          showToast("✅ Фото Kaspi QR загружено");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderToyStockAndStats() {
+      let totalQty = 0;
+      let totalSum = 0;
+      toyStock.forEach(t => {
+        totalQty += (t.stock || 0);
+        totalSum += (t.stock || 0) * (t.price || 0);
+      });
+      document.getElementById("stockTotalQtyVal").textContent = `${totalQty} шт`;
+      document.getElementById("stockTotalSumVal").textContent = `${formatSpace(totalSum)} тг`;
+
+      if (localStorage.getItem(KASPI_QR_KEY)) {
+        document.getElementById("qrSavedStatus").textContent = "✅ Фото Kaspi QR загружено";
+      }
+
+      const byAdmin = {};
+      toySalesToday.forEach(sale => {
+        const adm = sale.adminName || "Без имени";
+        if (!byAdmin[adm]) byAdmin[adm] = { qty: 0, sum: 0 };
+        (sale.items || []).forEach(it => byAdmin[adm].qty += (it.qty || 0));
+        byAdmin[adm].sum += (sale.total || 0);
+      });
+
+      const statsEl = document.getElementById("adminToyStatsList");
+      const admins = Object.keys(byAdmin);
+      if (admins.length === 0) {
+        statsEl.innerHTML = `<div style="color: var(--muted); font-size: 13px;">Сегодня продаж игрушек пока не было</div>`;
+        return;
+      }
+      statsEl.innerHTML = admins.map(adm => `
+        <div class="log-item">
+          <div><strong>${adm}</strong></div>
+          <div>${byAdmin[adm].qty} шт · <strong>${formatNum(byAdmin[adm].sum)} тг</strong></div>
+        </div>
+      `).join("");
+    }
+
+    async function syncToysFromGoogle(notify) {
+      if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("https://")) return;
+      try {
+        const resp = await fetch(GOOGLE_SCRIPT_URL);
+        const json = await resp.json();
+        if (json.status === "ok" && Array.isArray(json.items) && json.items.length > 0) {
+          toyStock = json.items;
+          saveToyData();
+          renderToysCatalog();
+          if (notify) showToast("✅ Каталог игрушек синхронизирован");
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // ОТПРАВКА ДАННЫХ И ГЕНЕРАЦИЯ PDF-БЛАНКОВ В TELEGRAM
+    // =========================================================================
     function recordTransaction(tx) {
       shift.transactions.push(tx);
       shift.pendingQueue.push(tx);
@@ -1308,36 +1748,6 @@
       }
       isSyncing = false;
       updateSyncBadge();
-    }
-
-    async function sendReportToTelegramNow() {
-      if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("https://")) {
-        showToast("Сначала вставьте ссылку /exec в код");
-        return;
-      }
-      haptic("medium");
-      showToast("⏳ Отправляем все 3 отчета в Telegram...");
-      const adminName = document.getElementById("adminNameInput").value.trim();
-      try {
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "report", adminName: adminName })
-        });
-        showToast("✅ Все 3 отчета отправлены в Telegram");
-      } catch (e) {
-        showToast("Ошибка сети при отправке");
-      }
-    }
-
-    function setReportMode(mode) {
-      haptic("light");
-      reportMode = mode;
-      document.getElementById("repMode1Btn").classList.toggle("active", mode === 1);
-      document.getElementById("repMode2Btn").classList.toggle("active", mode === 2);
-      document.getElementById("repMode3Btn").classList.toggle("active", mode === 3);
-      renderReportTab();
     }
 
     function computeDetailedStats() {
@@ -1384,6 +1794,65 @@
       return s;
     }
 
+    // Запрос на генерацию PDF Бланка №2 или №3 в Google Apps Script с отправкой в Telegram-чат
+    async function requestPdfInTelegram(pdfAction) {
+      if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("https://")) {
+        showToast("Сначала вставьте ссылку /exec в код");
+        return;
+      }
+      haptic("medium");
+      showToast("⏳ Генерируем PDF и отправляем в Telegram...");
+      const adminName = document.getElementById("adminNameInput").value.trim();
+      const fallbackStats = computeDetailedStats();
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: pdfAction,
+            adminName: adminName,
+            isWeekend: isWeekend,
+            fallbackStats: fallbackStats
+          })
+        });
+        showToast("✅ PDF-файл отправлен в Telegram!");
+      } catch (e) {
+        showToast("Ошибка сети при отправке PDF");
+      }
+    }
+
+    async function sendReportToTelegramNow() {
+      if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("https://")) {
+        showToast("Сначала вставьте ссылку /exec в код");
+        return;
+      }
+      haptic("medium");
+      showToast("⏳ Отправляем все 3 отчета в Telegram...");
+      const adminName = document.getElementById("adminNameInput").value.trim();
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "report", adminName: adminName })
+        });
+        showToast("✅ Текстовые отчеты отправлены в Telegram");
+      } catch (e) {
+        showToast("Ошибка сети при отправке");
+      }
+    }
+
+    function setReportMode(mode) {
+      haptic("light");
+      reportMode = mode;
+      document.getElementById("repMode1Btn").classList.toggle("active", mode === 1);
+      document.getElementById("repMode2Btn").classList.toggle("active", mode === 2);
+      document.getElementById("repMode3Btn").classList.toggle("active", mode === 3);
+      renderReportTab();
+    }
+
     function buildReportData() {
       const s = computeDetailedStats();
       const basePrice = isWeekend ? "3000" : "2500";
@@ -1405,7 +1874,6 @@
 
       const totalKids = totCnt(s.unlimited) + totCnt(s.large_family) + totCnt(s.birthday) + totCnt(s.staff) + totCnt(s.special);
 
-      // Kaspi pay (игровая комната без банкетов и доп. услуг)
       const kaspiCash = s.unlimited.cashSum + s.large_family.cashSum + s.birthday.cashSum + s.staff.cashSum + s.special.cashSum;
       const kaspiCard = s.unlimited.cardSum + s.large_family.cardSum + s.birthday.cardSum + s.staff.cardSum + s.special.cardSum;
       const kaspiTotal = kaspiCash + kaspiCard;
@@ -1418,7 +1886,6 @@
       const gameCard = kaspiCard + banquetCard;
       const gameTotal = gameCash + gameCard;
 
-      // теннис, песок, рыбка, носки, утеря шарика (без утери номерка)
       const tpCash = s.sand.cashSum + s.fish.cashSum + s.table_30.cashSum + s.table_60.cashSum + s.tennis_30.cashSum + s.tennis_60.cashSum + s.socks.cashSum + s.lost_ball.cashSum;
       const tpCard = s.sand.cardSum + s.fish.cardSum + s.table_30.cardSum + s.table_60.cardSum + s.tennis_30.cardSum + s.tennis_60.cardSum + s.socks.cardSum + s.lost_ball.cardSum;
       const tpTotal = tpCash + tpCard;
@@ -1523,306 +1990,6 @@
       };
     }
 
-    // Печатный бланк №2 (Word)
-    function openWordSheet() {
-      haptic("medium");
-      const s = computeDetailedStats();
-      const basePrice = isWeekend ? 3000 : 2500;
-      const p25 = isWeekend ? 2250 : 1875;
-      const p50 = isWeekend ? 1500 : 1250;
-      const adminName = document.getElementById("adminNameInput").value.trim() || "________________";
-
-      const cellExpr = (price, cnt, sum) => cnt > 0 ? `${price}*${cnt}=${sum}` : "";
-
-      const c25CashCnt = s.large_family.cashCnt + s.birthday.cashCnt;
-      const c25CashSum = s.large_family.cashSum + s.birthday.cashSum;
-      const c25CardCnt = s.large_family.cardCnt + s.birthday.cardCnt;
-      const c25CardSum = s.large_family.cardSum + s.birthday.cardSum;
-
-      const c50CashCnt = s.special.cashCnt + s.staff.cashCnt;
-      const c50CashSum = s.special.cashSum + s.staff.cashSum;
-      const c50CardCnt = s.special.cardCnt + s.staff.cardCnt;
-      const c50CardSum = s.special.cardSum + s.staff.cardSum;
-
-      const gameCash = s.unlimited.cashSum + c25CashSum + c50CashSum + s.banquet.cashSum;
-      const gameCard = s.unlimited.cardSum + c25CardSum + c50CardSum + s.banquet.cardSum;
-      const gameTotal = gameCash + gameCard;
-
-      const rpCashCnt = s.fish.cashCnt + s.sand.cashCnt;
-      const rpCashSum = s.fish.cashSum + s.sand.cashSum;
-      const rpCardCnt = s.fish.cardCnt + s.sand.cardCnt;
-      const rpCardSum = s.fish.cardSum + s.sand.cardSum;
-
-      const tennisCashHtml =
-        `По 700*${s.tennis_30.cashCnt > 0 ? `${s.tennis_30.cashCnt}=${s.tennis_30.cashSum}` : ""}<br>` +
-        `По 500*${s.table_30.cashCnt > 0 ? `${s.table_30.cashCnt}=${s.table_30.cashSum}` : ""}<br>` +
-        `По 1000*${s.tennis_60.cashCnt > 0 ? `${s.tennis_60.cashCnt}=${s.tennis_60.cashSum}` : ""}` +
-        (s.table_60.cashCnt > 0 ? `<br>По 700(60)*${s.table_60.cashCnt}=${s.table_60.cashSum}` : "");
-
-      const tennisCardHtml =
-        `1000*${s.tennis_60.cardCnt > 0 ? `${s.tennis_60.cardCnt}=${s.tennis_60.cardSum}` : ""}<br>` +
-        `500*${s.table_30.cardCnt > 0 ? `${s.table_30.cardCnt}=${s.table_30.cardSum}` : ""}<br>` +
-        `700*${s.tennis_30.cardCnt > 0 ? `${s.tennis_30.cardCnt}=${s.tennis_30.cardSum}` : ""}` +
-        (s.table_60.cardCnt > 0 ? `<br>700(60)*${s.table_60.cardCnt}=${s.table_60.cardSum}` : "");
-
-      const extraCash = s.tennis_30.cashSum + s.table_30.cashSum + s.tennis_60.cashSum + s.table_60.cashSum + rpCashSum + s.socks.cashSum + s.lost_ball.cashSum + s.lost_badge.cashSum;
-      const extraCard = s.tennis_30.cardSum + s.table_30.cardSum + s.tennis_60.cardSum + s.table_60.cardSum + rpCardSum + s.socks.cardSum + s.lost_ball.cardSum + s.lost_badge.cardSum;
-      const extraTotal = extraCash + extraCard;
-      const grandTotal = gameTotal + extraTotal;
-
-      document.getElementById("printSheetContent").innerHTML = `
-        <table class="word-table">
-          <thead>
-            <tr>
-              <th>дата:${shortDateStr}</th>
-              <th>Нал</th>
-              <th>Безнал</th>
-              <th>дата:${shortDateStr}</th>
-              <th>Нал</th>
-              <th>Безнал</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="word-bold">Без скидки</td>
-              <td>${cellExpr(basePrice, s.unlimited.cashCnt, s.unlimited.cashSum)}</td>
-              <td>${cellExpr(basePrice, s.unlimited.cardCnt, s.unlimited.cardSum)}</td>
-              <td class="word-bold">Теннис</td>
-              <td style="font-size: 12px;">${tennisCashHtml}</td>
-              <td style="font-size: 12px;">${tennisCardHtml}</td>
-            </tr>
-            <tr>
-              <td class="word-bold">Банкет:</td>
-              <td>${s.banquet.cashSum > 0 ? s.banquet.cashSum : ""}</td>
-              <td>${s.banquet.cardSum > 0 ? s.banquet.cardSum : ""}</td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td class="word-bold"><span class="word-u">Мнг</span> 25%</td>
-              <td>${cellExpr(p25, c25CashCnt, c25CashSum)}</td>
-              <td>${cellExpr(p25, c25CardCnt, c25CardSum)}</td>
-              <td class="word-bold"><span class="word-u">Рыбка,песок</span></td>
-              <td>700*${rpCashCnt > 0 ? `${rpCashCnt}=${rpCashSum}` : ""}</td>
-              <td>700*${rpCardCnt > 0 ? `${rpCardCnt}=${rpCardSum}` : ""}</td>
-            </tr>
-            <tr>
-              <td class="word-bold">Особ 50%</td>
-              <td>${cellExpr(p50, c50CashCnt, c50CashSum)}</td>
-              <td>${cellExpr(p50, c50CardCnt, c50CardSum)}</td>
-              <td class="word-bold">носки</td>
-              <td>400*${s.socks.cashCnt > 0 ? `${s.socks.cashCnt}=${s.socks.cashSum}` : ""}</td>
-              <td>400*${s.socks.cardCnt > 0 ? `${s.socks.cardCnt}=${s.socks.cardSum}` : ""}</td>
-            </tr>
-            <tr>
-              <td class="word-bold">итог:</td>
-              <td class="word-bold">${gameCash}тг</td>
-              <td class="word-bold">${gameCard}тг</td>
-              <td class="word-bold">итог:</td>
-              <td class="word-bold">${extraCash}тг</td>
-              <td class="word-bold">${formatSpace(extraCard)}тг</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="word-footer-grid">
-          <div>
-            <div>Нал д-${formatSpace(gameCash)}тг</div>
-            <div>Без д-${formatSpace(gameCard)} тг</div>
-            <div>Итог-${gameTotal} тг</div>
-            <div>${formatSpace(gameTotal)}+${formatSpace(extraTotal)}=${formatSpace(grandTotal)} тг</div>
-            <div><span class="word-u">Общ.нал</span> -${formatSpace(s.cashTotal)}тг</div>
-            <div><span class="word-u">Общ.без нал</span> -${formatSpace(s.cardTotal)}тг</div>
-          </div>
-          <div>
-            <div>Нал <span class="word-u">р,п</span> -${formatSpace(extraCash)}тг</div>
-            <div>Без <span class="word-u">р,п</span>-${formatSpace(extraCard)}тг</div>
-            <div>итог- ${formatSpace(extraTotal)}тг</div>
-            <div>&nbsp;</div>
-            <div>&nbsp;</div>
-            <div>Итог-${formatSpace(grandTotal)}тг</div>
-          </div>
-        </div>
-
-        <div style="margin-top: 14px; font-size: 16px; font-weight: bold; line-height: 1.8;">
-          <div>Администратор-кассир: ${adminName}</div>
-          <div>Роспись администратора___________________________</div>
-        </div>
-      `;
-
-      document.getElementById("printModal").classList.add("visible");
-    }
-
-    // Печатный бланк №3 (Отчет по денежным средствам ИП "Садыкова" ИК "KinderBOOM")
-    function openCashReportSheet() {
-      haptic("medium");
-      const s = computeDetailedStats();
-      const adminName = document.getElementById("adminNameInput").value.trim() || "________________";
-
-      // Kaspi pay = вся игровая комната (без банкетов, тенниса, песка, рыбки и номерков)
-      const kaspiCash = s.unlimited.cashSum + s.large_family.cashSum + s.birthday.cashSum + s.staff.cashSum + s.special.cashSum;
-      const kaspiCard = s.unlimited.cardSum + s.large_family.cardSum + s.birthday.cardSum + s.staff.cardSum + s.special.cardSum;
-      const kaspiTotal = kaspiCash + kaspiCard;
-
-      const banquetCash = s.banquet.cashSum;
-      const banquetCard = s.banquet.cardSum;
-      const banquetTotal = banquetCash + banquetCard;
-
-      // теннис, песок (теннис, песок, рыбка, носки, утеря шарика)
-      const tpCash = s.sand.cashSum + s.fish.cashSum + s.table_30.cashSum + s.table_60.cashSum + s.tennis_30.cashSum + s.tennis_60.cashSum + s.socks.cashSum + s.lost_ball.cashSum;
-      const tpCard = s.sand.cardSum + s.fish.cardSum + s.table_30.cardSum + s.table_60.cardSum + s.tennis_30.cardSum + s.tennis_60.cardSum + s.socks.cardSum + s.lost_ball.cardSum;
-      const tpTotal = tpCash + tpCard;
-
-      // Утеря номерка (1000 тг)
-      const badgeCash = s.lost_badge.cashSum;
-      const badgeCard = s.lost_badge.cardSum;
-      const badgeTotal = badgeCash + badgeCard;
-
-      const allCash = s.cashTotal;
-      const allCard = s.cardTotal;
-      const grandTotal = allCash + allCard;
-
-      const fmtCell = (val) => val > 0 ? formatSpace(val) : "0";
-
-      document.getElementById("printSheetContent").innerHTML = `
-        <div style="font-size: 15px; font-weight: bold; line-height: 1.9;">
-          <div>Отчет по денежным средствам &nbsp;&nbsp; ${todayStr} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ИП "Садыкова" ИК "KinderBOOM"</div>
-          <div>И.О. Управляющего _____________________________________________</div>
-          <div>Администратор-кассир &nbsp; ${adminName}</div>
-          <div>Остаток на начало дня &nbsp;&nbsp;&nbsp;&nbsp; 30 000</div>
-        </div>
-
-        <table class="cash-doc-table">
-          <thead>
-            <tr>
-              <th style="width: 32px;">№</th>
-              <th style="width: 140px;">Наименование</th>
-              <th style="width: 55px;">Кол-во</th>
-              <th>Выручка нал</th>
-              <th>Возврат нал</th>
-              <th>Итог наличными</th>
-              <th>Выручка без/нал</th>
-              <th>Возврат без/нал</th>
-              <th>Итог без/нал</th>
-              <th>Общий итог</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>1</td>
-              <td class="left-col">Kaspi pay</td>
-              <td></td>
-              <td>${fmtCell(kaspiCash)}</td>
-              <td></td>
-              <td>${fmtCell(kaspiCash)}</td>
-              <td>${fmtCell(kaspiCard)}</td>
-              <td></td>
-              <td>${fmtCell(kaspiCard)}</td>
-              <td>${fmtCell(kaspiTotal)}</td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td class="left-col">Бар</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td class="left-col">Банкеты</td>
-              <td></td>
-              <td>${banquetCash > 0 ? formatSpace(banquetCash) : ""}</td>
-              <td></td>
-              <td>${banquetCash > 0 ? formatSpace(banquetCash) : ""}</td>
-              <td>${banquetCard > 0 ? formatSpace(banquetCard) : ""}</td>
-              <td></td>
-              <td>${banquetCard > 0 ? formatSpace(banquetCard) : ""}</td>
-              <td>${banquetTotal > 0 ? formatSpace(banquetTotal) : ""}</td>
-            </tr>
-            <tr>
-              <td>4</td>
-              <td class="left-col">теннис,песок</td>
-              <td></td>
-              <td>${fmtCell(tpCash)}</td>
-              <td></td>
-              <td>${fmtCell(tpCash)}</td>
-              <td>${fmtCell(tpCard)}</td>
-              <td></td>
-              <td>${fmtCell(tpCard)}</td>
-              <td>${fmtCell(tpTotal)}</td>
-            </tr>
-            <tr>
-              <td>5</td>
-              <td class="left-col">Утеря номерка</td>
-              <td></td>
-              <td>${badgeCash > 0 ? formatSpace(badgeCash) : ""}</td>
-              <td></td>
-              <td>${badgeCash > 0 ? formatSpace(badgeCash) : ""}</td>
-              <td>${badgeCard > 0 ? formatSpace(badgeCard) : ""}</td>
-              <td></td>
-              <td>${fmtCell(badgeCard)}</td>
-              <td>${fmtCell(badgeTotal)}</td>
-            </tr>
-            <tr>
-              <td>6</td>
-              <td class="left-col">Бар</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr style="font-weight: bold;">
-              <td></td>
-              <td></td>
-              <td></td>
-              <td>${fmtCell(allCash)}</td>
-              <td>0</td>
-              <td>${fmtCell(allCash)}</td>
-              <td>${fmtCell(allCard)}</td>
-              <td>0</td>
-              <td>${fmtCell(allCard)}</td>
-              <td>${fmtCell(grandTotal)}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="cash-summary-table">
-          <tr>
-            <td>Приход</td>
-            <td class="val-col">${fmtCell(grandTotal)}</td>
-          </tr>
-          <tr>
-            <td>Инкассация</td>
-            <td class="val-col">${fmtCell(allCash)}</td>
-          </tr>
-          <tr>
-            <td>Остаток на конец дня</td>
-            <td class="val-col">30 000</td>
-          </tr>
-        </table>
-
-        <div style="margin-top: 18px; font-size: 15px; font-weight: bold;">
-          Роспись администратора ___________________________
-        </div>
-      `;
-
-      document.getElementById("printModal").classList.add("visible");
-    }
-
-    function closePrintModal() {
-      document.getElementById("printModal").classList.remove("visible");
-    }
-
     function renderReportTab() {
       const rep = buildReportData();
       document.getElementById("totalCashVal").textContent = `${formatNum(rep.cashTotal)} тг`;
@@ -1877,18 +2044,22 @@
       document.getElementById(`tab-${tabName}`).classList.add("active");
       document.getElementById(`nav-${tabName}`).classList.add("active");
       if (tabName === "services") { updateRecentKidsChips(); updateServiceCountersUI(); renderTimersUI(); }
+      else if (tabName === "toys") { renderToysCatalog(); renderToyCart(); renderToyStockAndStats(); }
       else if (tabName === "report") renderReportTab();
     }
 
     setInterval(renderTimersUI, 30000);
 
+    initAdminProfile();
     updateDayToggleUI();
     renderServicesCards();
+    renderToysCatalog();
     updateRecentKidsChips();
     renderTimersUI();
     updateNavTotals();
     updateSyncBadge();
     flushQueueToGoogle();
+    syncToysFromGoogle(false);
   </script>
 </body>
 </html>
