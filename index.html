@@ -123,7 +123,7 @@
 
     .input-wrap { position: relative; }
 
-    input[type="text"], input[type="tel"], input[type="number"] {
+    input[type="text"], input[type="tel"], input[type="number"], select {
       width: 100%;
       height: 46px;
       border: 1.5px solid var(--border);
@@ -135,7 +135,7 @@
       outline: none;
     }
 
-    input:focus { border-color: var(--primary); }
+    input:focus, select:focus { border-color: var(--primary); }
 
     .clear-inp-btn {
       position: absolute;
@@ -381,7 +381,6 @@
     .sum-box-label { font-size: 11px; color: var(--muted); font-weight: 600; }
     .sum-box-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
 
-    /* Переключатели вкладок отчетов и игрушек */
     .rep-switch {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -392,9 +391,7 @@
       margin-bottom: 10px;
     }
 
-    .rep-switch.two-tabs {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    .rep-switch.two-tabs { grid-template-columns: repeat(2, 1fr); }
 
     .rep-tab-btn {
       border: none;
@@ -477,35 +474,70 @@
       cursor: pointer;
     }
 
-    /* Корзина и карточки игрушек */
+    /* Карточки игрушек с фото и выбором цвета */
     .toy-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 8px;
+    }
+
+    .toy-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .toy-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .color-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 2px;
     }
 
     .toy-qty-controls {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .toy-add-btn {
       height: 40px;
-      padding: 0 14px;
+      padding: 0 12px;
       border: none;
       border-radius: 10px;
       background: var(--primary);
       color: #fff;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .cart-bar {
@@ -518,6 +550,36 @@
     }
 
     .cart-bar.visible { display: block; }
+
+    .photo-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .photo-preview-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .photo-preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
     .bottom-nav {
       position: fixed;
@@ -562,7 +624,7 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      z-index: 90;
+      z-index: 95;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
@@ -571,7 +633,7 @@
 
     .toast.show { opacity: 1; }
 
-    /* Модальное окно Kaspi QR */
+    /* Модальные окна */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -612,6 +674,27 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+    }
+
+    .color-option-btn {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .color-option-btn:active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
   </style>
 </head>
@@ -779,13 +862,55 @@
           </div>
 
           <div class="section-label">Добавить игрушку / Приход на склад</div>
-          <div class="input-row">
-            <input type="text" id="newToyName" placeholder="Название игрушки" />
+
+          <!-- Переключатель: Существующая или Абсолютно новая -->
+          <div class="rep-switch two-tabs" style="margin-bottom: 10px;">
+            <button type="button" class="rep-tab-btn active" id="stockModeExistingBtn" onclick="setStockAddMode('existing')">📋 Выбрать из списка</button>
+            <button type="button" class="rep-tab-btn" id="stockModeNewBtn" onclick="setStockAddMode('new')">✨ Абсолютно новая</button>
           </div>
+
+          <!-- Режим 1: Выбор уже существующей игрушки -->
+          <div id="stockExistingBox" style="margin-bottom: 10px;">
+            <select id="existingToySelect" onchange="onExistingToySelected()">
+              <option value="">-- Выберите игрушку со склада --</option>
+            </select>
+          </div>
+
+          <!-- Режим 2: Ввод абсолютно новой игрушки -->
+          <div id="stockNewNameBox" style="display: none; margin-bottom: 10px;">
+            <input type="text" id="newToyName" placeholder="Название новой игрушки (например: Змейка)" />
+          </div>
+
+          <!-- Цвет (можно выбрать чипом или вписать свой) -->
+          <div style="margin-bottom: 10px;">
+            <input type="text" id="newToyColor" placeholder="Цвет (например: Зеленая, Красная...)" />
+            <div class="chips-wrap">
+              <button type="button" class="chip-btn" onclick="setToyColorChip('Зеленая')">🟢 Зеленая</button>
+              <button type="button" class="chip-btn" onclick="setToyColorChip('Красная')">🔴 Красная</button>
+              <button type="button" class="chip-btn" onclick="setToyColorChip('Синяя')">🔵 Синяя</button>
+              <button type="button" class="chip-btn" onclick="setToyColorChip('Желтая')">🟡 Желтая</button>
+              <button type="button" class="chip-btn" onclick="setToyColorChip('Розовая')">🌸 Розовая</button>
+              <button type="button" class="chip-btn" onclick="setToyColorChip('Микс')">🌈 Микс</button>
+            </div>
+          </div>
+
           <div class="input-row two-col">
             <input type="number" inputmode="numeric" id="newToyPrice" placeholder="Цена продажи (тг)" />
-            <input type="number" inputmode="numeric" id="newToyQty" placeholder="Количество (шт)" />
+            <input type="number" inputmode="numeric" id="newToyQty" placeholder="Приход кол-во (шт)" />
           </div>
+
+          <!-- Прикрепление фото игрушки -->
+          <div class="photo-preview-box">
+            <div class="photo-preview-thumb" id="newToyPhotoThumb">🧸</div>
+            <div style="flex: 1;">
+              <input type="file" id="newToyPhotoInput" accept="image/*" style="display: none;" onchange="handleNewToyPhoto(event)" />
+              <button type="button" class="chip-btn" style="width: 100%; padding: 9px;" onclick="document.getElementById('newToyPhotoInput').click()">
+                📷 Прикрепить фото игрушки
+              </button>
+              <div id="newToyPhotoStatus" style="font-size: 11px; color: var(--muted); margin-top: 3px;">Фото необязательно (сохранится в каталог)</div>
+            </div>
+          </div>
+
           <button type="button" class="action-btn primary" onclick="addNewToyToStock()">➕ Сохранить на склад</button>
         </div>
 
@@ -851,6 +976,25 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА ЦВЕТА ИГРУШКИ (напр. Змейка -> Зеленая) -->
+  <div class="modal-overlay" id="colorPickerModal">
+    <div class="qr-modal-box">
+      <div style="font-weight: 800; font-size: 18px; margin-bottom: 4px;" id="colorModalTitle">Выберите цвет</div>
+      <div style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Нажмите на нужный цвет для добавления в чек</div>
+      <div id="colorModalOptions"></div>
+      <button type="button" class="action-btn danger" style="margin-bottom: 0; margin-top: 4px;" onclick="closeColorModal()">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА КРУПНОГО ФОТО ИГРУШКИ -->
+  <div class="modal-overlay" id="toyPhotoPreviewModal" onclick="this.classList.remove('visible')">
+    <div class="qr-modal-box">
+      <div style="font-weight: 800; font-size: 16px; margin-bottom: 8px;" id="previewToyModalName">Фото игрушки</div>
+      <img id="previewToyModalImg" src="" alt="Игрушка" style="width: 100%; max-height: 320px; object-fit: contain; border-radius: 12px;" />
+      <button type="button" class="action-btn primary" style="margin-top: 12px; margin-bottom: 0;" onclick="document.getElementById('toyPhotoPreviewModal').classList.remove('visible')">Закрыть</button>
+    </div>
+  </div>
+
   <!-- МОДАЛЬНОЕ ОКНО KASPI QR ДЛЯ ИГРУШЕК -->
   <div class="modal-overlay" id="toyQrModal">
     <div class="qr-modal-box">
@@ -907,7 +1051,6 @@
     document.getElementById("todayDateLabel").textContent = todayStr;
     let isWeekend = (now.getDay() === 0 || now.getDay() === 6);
 
-    // Привязка имени администратора к конкретному Telegram-аккаунту
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
     const tgUserId = tgUser ? String(tgUser.id) : "default_local";
     const ADMIN_KEY = "kassa_admin_tg_" + tgUserId;
@@ -982,19 +1125,21 @@
     };
     if (!shift.timers) shift.timers = [];
 
-    // Изолированное хранилище для игрушек и склада
-    const TOY_STOCK_KEY = "kassa_toy_stock_v1";
+    // Склад игрушек с поддержкой цветов и фотографий
+    const TOY_STOCK_KEY = "kassa_toy_stock_v2";
     const TOY_SALES_KEY = "kassa_toy_sales_" + todayStr;
     const KASPI_QR_KEY = "kassa_kaspi_qr_img";
 
     let toyStock = JSON.parse(localStorage.getItem(TOY_STOCK_KEY)) || [
-      { id: "toy_1", name: "Машинка инерционная", price: 1500, stock: 10 },
-      { id: "toy_2", name: "Мягкая игрушка мини", price: 2500, stock: 8 },
-      { id: "toy_3", name: "Слайм / Антистресс", price: 800, stock: 15 },
-      { id: "toy_4", name: "Набор для лепки", price: 2000, stock: 6 }
+      { id: "toy_1", name: "Змейка", color: "Зеленая", price: 1500, stock: 5, photoUrl: "" },
+      { id: "toy_2", name: "Змейка", color: "Красная", price: 1500, stock: 4, photoUrl: "" },
+      { id: "toy_3", name: "Машинка инерционная", color: "Синяя", price: 1800, stock: 6, photoUrl: "" },
+      { id: "toy_4", name: "Слайм / Антистресс", color: "Микс", price: 800, stock: 12, photoUrl: "" }
     ];
     let toySalesToday = JSON.parse(localStorage.getItem(TOY_SALES_KEY)) || [];
     let toyCart = {};
+    let stockAddMode = "existing";
+    let pendingNewToyPhotoBase64 = "";
 
     function saveShift() { localStorage.setItem(STORAGE_KEY, JSON.stringify(shift)); }
     function saveToyData() {
@@ -1435,7 +1580,7 @@
     }
 
     // =========================================================================
-    // МОДУЛЬ 3: ИГРУШКИ (ДОП. ПРОДАЖИ, СКЛАД, KASPI QR)
+    // МОДУЛЬ 3: ИГРУШКИ (ФОТО, ВЫБОР ЦВЕТА, ДОБАВЛЕНИЕ СУЩЕСТВУЮЩЕЙ/НОВОЙ)
     // =========================================================================
     function setToySubTab(sub) {
       haptic("light");
@@ -1443,41 +1588,154 @@
       document.getElementById("toySubStockBtn").classList.toggle("active", sub === "stock");
       document.getElementById("toy-panel-sell").style.display = sub === "sell" ? "block" : "none";
       document.getElementById("toy-panel-stock").style.display = sub === "stock" ? "block" : "none";
-      if (sub === "stock") renderToyStockAndStats();
+      if (sub === "stock") {
+        populateExistingToysDropdown();
+        renderToyStockAndStats();
+      }
     }
 
+    function previewToyPhoto(photoUrl, title) {
+      if (!photoUrl) return;
+      haptic("light");
+      document.getElementById("previewToyModalName").textContent = title;
+      document.getElementById("previewToyModalImg").src = photoUrl;
+      document.getElementById("toyPhotoPreviewModal").classList.add("visible");
+    }
+
+    // Группировка игрушек по названию: если у "Змейки" есть Зеленая и Красная — при нажатии открывается выбор цвета
     function renderToysCatalog() {
       const q = document.getElementById("toySearchInput").value.trim().toLowerCase();
       const list = document.getElementById("toysCatalogList");
-      const filtered = q ? toyStock.filter(t => t.name.toLowerCase().includes(q)) : toyStock;
+      const filtered = q
+        ? toyStock.filter(t => t.name.toLowerCase().includes(q) || (t.color && t.color.toLowerCase().includes(q)))
+        : toyStock;
 
       if (filtered.length === 0) {
         list.innerHTML = `<div style="color: var(--muted); font-size: 13px; text-align: center; padding: 12px;">Игрушки не найдены</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map(t => {
-        const inCart = toyCart[t.id] || 0;
-        return `
-          <div class="toy-card">
-            <div style="flex: 1; min-width: 0;">
-              <div style="font-weight: 700; font-size: 14px;">${t.name}</div>
-              <div style="font-size: 12px; color: var(--muted);">
-                <strong>${formatNum(t.price)} тг</strong> · Склад: ${t.stock} шт
+      // Группируем по точному названию (case-insensitive)
+      const groupsMap = new Map();
+      filtered.forEach(item => {
+        const key = item.name.trim().toLowerCase();
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, {
+            name: item.name.trim(),
+            variants: []
+          });
+        }
+        groupsMap.get(key).variants.push(item);
+      });
+
+      let html = "";
+      groupsMap.forEach(group => {
+        const totalStock = group.variants.reduce((acc, v) => acc + (v.stock || 0), 0);
+        const totalInCart = group.variants.reduce((acc, v) => acc + (toyCart[v.id] || 0), 0);
+        const firstWithPhoto = group.variants.find(v => v.photoUrl);
+        const thumbHtml = firstWithPhoto
+          ? `<img src="${firstWithPhoto.photoUrl}" alt="" />`
+          : `🧸`;
+
+        const minPrice = Math.min(...group.variants.map(v => v.price));
+        const maxPrice = Math.max(...group.variants.map(v => v.price));
+        const priceStr = minPrice === maxPrice ? `${formatNum(minPrice)} тг` : `${formatNum(minPrice)}–${formatNum(maxPrice)} тг`;
+
+        // Если вариант один и без цвета — прямые кнопки + / -
+        if (group.variants.length === 1 && !group.variants[0].color) {
+          const v = group.variants[0];
+          const inCart = toyCart[v.id] || 0;
+          html += `
+            <div class="toy-card">
+              <div class="toy-thumb" onclick="previewToyPhoto('${(v.photoUrl || "").replace(/'/g, "\\'")}', '${v.name.replace(/'/g, "\\'")}')">${thumbHtml}</div>
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-weight: 700; font-size: 14px;">${v.name}</div>
+                <div style="font-size: 12px; color: var(--muted);">
+                  <strong>${priceStr}</strong> · Склад: ${v.stock} шт
+                </div>
+              </div>
+              <div class="toy-qty-controls">
+                ${inCart > 0 ? `
+                  <button type="button" class="cnt-btn" onclick="changeToyCart('${v.id}', -1)">−</button>
+                  <span class="cnt-val">${inCart}</span>
+                  <button type="button" class="cnt-btn" onclick="changeToyCart('${v.id}', 1)">+</button>
+                ` : `
+                  <button type="button" class="toy-add-btn" onclick="changeToyCart('${v.id}', 1)">+ В чек</button>
+                `}
               </div>
             </div>
-            <div class="toy-qty-controls">
-              ${inCart > 0 ? `
-                <button type="button" class="cnt-btn" onclick="changeToyCart('${t.id}', -1)">−</button>
-                <span class="cnt-val">${inCart}</span>
-                <button type="button" class="cnt-btn" onclick="changeToyCart('${t.id}', 1)">+</button>
-              ` : `
-                <button type="button" class="toy-add-btn" onclick="changeToyCart('${t.id}', 1)">+ В чек</button>
-              `}
+          `;
+        } else {
+          // Есть цвета (1 или несколько): показываем доступные цвета и кнопку выбора цвета
+          const colorsBadges = group.variants
+            .map(v => `<span class="color-pill">${v.color || "Стандарт"} (${v.stock})</span>`)
+            .join(" ");
+
+          html += `
+            <div class="toy-card" onclick="openColorPickerModal('${group.name.replace(/'/g, "\\'")}')">
+              <div class="toy-thumb" onclick="event.stopPropagation(); previewToyPhoto('${(firstWithPhoto ? firstWithPhoto.photoUrl : "").replace(/'/g, "\\'")}', '${group.name.replace(/'/g, "\\'")}')">${thumbHtml}</div>
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-weight: 700; font-size: 14px;">${group.name}</div>
+                <div style="font-size: 12px; color: var(--muted);">
+                  <strong>${priceStr}</strong> · Всего: ${totalStock} шт
+                </div>
+                <div style="margin-top: 3px;">${colorsBadges}</div>
+              </div>
+              <div class="toy-qty-controls">
+                <button type="button" class="toy-add-btn">
+                  ${totalInCart > 0 ? `🎨 В чеке: ${totalInCart}` : `🎨 Цвет`}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      list.innerHTML = html;
+    }
+
+    function openColorPickerModal(toyName) {
+      haptic("light");
+      const variants = toyStock.filter(t => t.name.trim().toLowerCase() === toyName.trim().toLowerCase());
+      if (variants.length === 0) return;
+
+      document.getElementById("colorModalTitle").textContent = toyName;
+      document.getElementById("colorModalOptions").innerHTML = variants.map(v => {
+        const inCart = toyCart[v.id] || 0;
+        const imgTag = v.photoUrl
+          ? `<img src="${v.photoUrl}" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; margin-right: 10px;" />`
+          : `<span style="font-size: 22px; margin-right: 10px;">🧸</span>`;
+
+        return `
+          <div class="color-option-btn" onclick="selectColorVariant('${v.id}')">
+            <div style="display: flex; align-items: center;">
+              ${imgTag}
+              <div>
+                <div>${v.color || "Стандартный"}</div>
+                <div style="font-size: 11.5px; color: var(--muted); font-weight: 600;">${formatNum(v.price)} тг · Остаток: ${v.stock} шт</div>
+              </div>
+            </div>
+            <div style="color: var(--primary); font-size: 13px;">
+              ${inCart > 0 ? `В чеке: ${inCart} (+1)` : `+ Выбрать`}
             </div>
           </div>
         `;
       }).join("");
+
+      document.getElementById("colorPickerModal").classList.add("visible");
+    }
+
+    function selectColorVariant(toyId) {
+      changeToyCart(toyId, 1);
+      const item = toyStock.find(t => t.id === toyId);
+      if (item) {
+        showToast(`✅ Добавлено: ${item.name} (${item.color || "стандарт"})`);
+      }
+      closeColorModal();
+    }
+
+    function closeColorModal() {
+      document.getElementById("colorPickerModal").classList.remove("visible");
     }
 
     function changeToyCart(toyId, delta) {
@@ -1509,7 +1767,16 @@
         const qty = toyCart[id];
         const sum = toy.price * qty;
         total += sum;
-        return `<div>• ${toy.name} × ${qty} шт = <strong>${formatNum(sum)} тг</strong></div>`;
+        const colorLabel = toy.color ? ` (${toy.color})` : "";
+        return `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 3px 0;">
+            <span>• ${toy.name}${colorLabel} × ${qty} шт</span>
+            <span>
+              <strong>${formatNum(sum)} тг</strong>
+              <button type="button" class="chip-btn" style="padding: 2px 7px; margin-left: 4px;" onclick="changeToyCart('${id}', -1)">−</button>
+            </span>
+          </div>
+        `;
       }).join("");
 
       totalEl.textContent = `${formatNum(total)} тг`;
@@ -1524,7 +1791,14 @@
           const qty = toyCart[id];
           const sum = toy.price * qty;
           total += sum;
-          items.push({ id: toy.id, name: toy.name, price: toy.price, qty, sum });
+          items.push({
+            id: toy.id,
+            name: toy.name,
+            color: toy.color || "",
+            price: toy.price,
+            qty,
+            sum
+          });
         }
       });
       return { items, total };
@@ -1536,7 +1810,9 @@
       haptic("medium");
 
       document.getElementById("qrModalAmount").textContent = `${formatSpace(summary.total)} тг`;
-      document.getElementById("qrModalItemsDesc").textContent = summary.items.map(i => `${i.name} (${i.qty} шт)`).join(", ");
+      document.getElementById("qrModalItemsDesc").textContent = summary.items
+        .map(i => `${i.name}${i.color ? " (" + i.color + ")" : ""} × ${i.qty} шт`)
+        .join(", ");
 
       const qrDataUrl = localStorage.getItem(KASPI_QR_KEY);
       const imgWrap = document.getElementById("qrModalImgContainer");
@@ -1565,7 +1841,6 @@
       const adminName = document.getElementById("adminNameInput").value.trim() || "Администратор";
       haptic("medium");
 
-      // Списываем остатки со склада
       summary.items.forEach(sold => {
         const stockItem = toyStock.find(t => t.id === sold.id);
         if (stockItem) stockItem.stock = Math.max(0, stockItem.stock - sold.qty);
@@ -1586,7 +1861,6 @@
       toyCart = {};
       saveToyData();
 
-      // Отправляем в изолированный месячный лист Google Таблицы
       shift.pendingQueue.push(saleRecord);
       saveShift();
       flushQueueToGoogle();
@@ -1598,40 +1872,149 @@
       showToast(`🧸 Продано на ${formatNum(summary.total)} тг (${adminName})`);
     }
 
+    // Переключение: Добавить уже существующую игрушку или Абсолютно новую
+    function setStockAddMode(mode) {
+      haptic("light");
+      stockAddMode = mode;
+      document.getElementById("stockModeExistingBtn").classList.toggle("active", mode === "existing");
+      document.getElementById("stockModeNewBtn").classList.toggle("active", mode === "new");
+      document.getElementById("stockExistingBox").style.display = mode === "existing" ? "block" : "none";
+      document.getElementById("stockNewNameBox").style.display = mode === "new" ? "block" : "none";
+      if (mode === "existing") populateExistingToysDropdown();
+    }
+
+    function populateExistingToysDropdown() {
+      const sel = document.getElementById("existingToySelect");
+      const currentVal = sel.value;
+      const options = [`<option value="">-- Выберите игрушку со склада --</option>`];
+      toyStock.forEach(t => {
+        const label = `${t.name}${t.color ? " (" + t.color + ")" : ""} — ${formatNum(t.price)} тг [ост: ${t.stock}]`;
+        options.push(`<option value="${t.id}">${label}</option>`);
+      });
+      sel.innerHTML = options.join("");
+      if (currentVal) sel.value = currentVal;
+    }
+
+    function onExistingToySelected() {
+      const id = document.getElementById("existingToySelect").value;
+      const item = toyStock.find(t => t.id === id);
+      if (!item) return;
+      document.getElementById("newToyColor").value = item.color || "";
+      document.getElementById("newToyPrice").value = item.price || "";
+      document.getElementById("newToyQty").value = "";
+      const thumb = document.getElementById("newToyPhotoThumb");
+      thumb.innerHTML = item.photoUrl ? `<img src="${item.photoUrl}" alt="" />` : "🧸";
+    }
+
+    function setToyColorChip(colorName) {
+      haptic("light");
+      document.getElementById("newToyColor").value = colorName;
+    }
+
+    function handleNewToyPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById("newToyPhotoStatus").textContent = "⏳ Сжимаем фото...";
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxSide = 600;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          pendingNewToyPhotoBase64 = canvas.toDataURL("image/jpeg", 0.75);
+          document.getElementById("newToyPhotoThumb").innerHTML = `<img src="${pendingNewToyPhotoBase64}" alt="" />`;
+          document.getElementById("newToyPhotoStatus").textContent = "✅ Фото прикреплено";
+          haptic("medium");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function addNewToyToStock() {
-      const name = document.getElementById("newToyName").value.trim();
+      let name = "";
+      if (stockAddMode === "existing") {
+        const selId = document.getElementById("existingToySelect").value;
+        const found = toyStock.find(t => t.id === selId);
+        if (!found) {
+          showToast("Выберите игрушку из списка или переключитесь на «Абсолютно новая»");
+          return;
+        }
+        name = found.name;
+      } else {
+        name = document.getElementById("newToyName").value.trim();
+      }
+
+      const color = document.getElementById("newToyColor").value.trim();
       const price = Number(document.getElementById("newToyPrice").value || 0);
       const qty = Number(document.getElementById("newToyQty").value || 0);
 
       if (!name || price <= 0) {
-        showToast("Введите название и цену игрушки");
+        showToast("Укажите название и цену игрушки");
         return;
       }
 
       haptic("medium");
-      let existing = toyStock.find(t => t.name.toLowerCase() === name.toLowerCase());
+      // Ищем точное совпадение по названию + цвету
+      let existing = toyStock.find(t =>
+        t.name.trim().toLowerCase() === name.toLowerCase() &&
+        String(t.color || "").trim().toLowerCase() === color.toLowerCase()
+      );
+
       if (existing) {
         existing.price = price;
         existing.stock += qty;
+        if (pendingNewToyPhotoBase64) existing.photoUrl = pendingNewToyPhotoBase64;
       } else {
         existing = {
           id: "toy_" + Date.now(),
           name: name,
+          color: color,
           price: price,
-          stock: qty
+          stock: qty,
+          photoUrl: pendingNewToyPhotoBase64 || ""
         };
         toyStock.push(existing);
       }
 
       saveToyData();
-      shift.pendingQueue.push({ action: "toy_stock_upsert", item: existing });
+
+      // Отправляем на склад в Google Таблицу (включая фото base64, если выбрано)
+      const payloadItem = {
+        id: existing.id,
+        name: existing.name,
+        color: existing.color,
+        price: existing.price,
+        stock: existing.stock,
+        photoUrl: existing.photoUrl.startsWith("http") ? existing.photoUrl : "",
+        photoBase64: pendingNewToyPhotoBase64
+      };
+
+      shift.pendingQueue.push({ action: "toy_stock_upsert", item: payloadItem });
       saveShift();
       flushQueueToGoogle();
 
+      // Сброс формы
       document.getElementById("newToyName").value = "";
+      document.getElementById("existingToySelect").value = "";
+      document.getElementById("newToyColor").value = "";
       document.getElementById("newToyPrice").value = "";
       document.getElementById("newToyQty").value = "";
+      document.getElementById("newToyPhotoInput").value = "";
+      pendingNewToyPhotoBase64 = "";
+      document.getElementById("newToyPhotoThumb").innerHTML = "🧸";
+      document.getElementById("newToyPhotoStatus").textContent = "Фото необязательно (сохранится в каталог)";
 
+      populateExistingToysDropdown();
       renderToyStockAndStats();
       renderToysCatalog();
       showToast("✅ Склад игрушек обновлен");
@@ -1708,6 +2091,7 @@
         if (json.status === "ok" && Array.isArray(json.items) && json.items.length > 0) {
           toyStock = json.items;
           saveToyData();
+          populateExistingToysDropdown();
           renderToysCatalog();
           if (notify) showToast("✅ Каталог игрушек синхронизирован");
         }
@@ -1794,7 +2178,6 @@
       return s;
     }
 
-    // Запрос на генерацию PDF Бланка №2 или №3 в Google Apps Script с отправкой в Telegram-чат
     async function requestPdfInTelegram(pdfAction) {
       if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("https://")) {
         showToast("Сначала вставьте ссылку /exec в код");
@@ -1966,11 +2349,11 @@
         `ИП "Садыкова" ИК "KinderBOOM"\n` +
         (adminName ? `Администратор-кассир: ${adminName}\n` : "") +
         `Остаток на начало дня: 30 000 тг\n\n` +
-        `1. Kaspi pay (игровая): Нал ${formatSpace(kaspiCash)} | Безнал ${formatSpace(kaspiCard)} | Итог ${formatSpace(kaspiTotal)}\n` +
+        `1. Kaspi pay (игровая): Нал ${formatSpace(kaspiCash)} | Безнал ${formatSpace(kaspiCard)}\n` +
         `2. Бар: 0\n` +
-        `3. Банкеты: Нал ${formatSpace(banquetCash)} | Безнал ${formatSpace(banquetCard)} | Итог ${formatSpace(banquetTotal)}\n` +
-        `4. теннис, песок: Нал ${formatSpace(tpCash)} | Безнал ${formatSpace(tpCard)} | Итог ${formatSpace(tpTotal)}\n` +
-        `5. Утеря номерка: Нал ${formatSpace(badgeCash)} | Безнал ${formatSpace(badgeCard)} | Итог ${formatSpace(badgeTotal)}\n` +
+        `3. Банкеты: Нал ${formatSpace(banquetCash)} | Безнал ${formatSpace(banquetCard)}\n` +
+        `4. теннис, песок: Нал ${formatSpace(tpCash)} | Безнал ${formatSpace(tpCard)}\n` +
+        `5. Утеря номерка: Нал ${formatSpace(badgeCash)} | Безнал ${formatSpace(badgeCard)}\n` +
         `6. Бар: 0\n\n` +
         `Итог наличными: ${formatSpace(s.cashTotal)} тг\n` +
         `Итог без/нал: ${formatSpace(s.cardTotal)} тг\n` +
@@ -2054,6 +2437,7 @@
     updateDayToggleUI();
     renderServicesCards();
     renderToysCatalog();
+    populateExistingToysDropdown();
     updateRecentKidsChips();
     renderTimersUI();
     updateNavTotals();
