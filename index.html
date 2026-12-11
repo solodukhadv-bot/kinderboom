@@ -1151,6 +1151,15 @@
     function formatNum(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
     function formatSpace(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 
+    function normalizeImgUrl(url) {
+      if (!url) return "";
+      const match = String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && url.includes("drive.google.com")) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}`;
+      }
+      return url;
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -1598,7 +1607,7 @@
       if (!photoUrl) return;
       haptic("light");
       document.getElementById("previewToyModalName").textContent = title;
-      document.getElementById("previewToyModalImg").src = photoUrl;
+      document.getElementById("previewToyModalImg").src = normalizeImgUrl(photoUrl);
       document.getElementById("toyPhotoPreviewModal").classList.add("visible");
     }
 
@@ -1633,8 +1642,9 @@
         const totalStock = group.variants.reduce((acc, v) => acc + (v.stock || 0), 0);
         const totalInCart = group.variants.reduce((acc, v) => acc + (toyCart[v.id] || 0), 0);
         const firstWithPhoto = group.variants.find(v => v.photoUrl);
-        const thumbHtml = firstWithPhoto
-          ? `<img src="${firstWithPhoto.photoUrl}" alt="" />`
+        const thumbUrl = firstWithPhoto ? normalizeImgUrl(firstWithPhoto.photoUrl) : "";
+        const thumbHtml = thumbUrl
+          ? `<img src="${thumbUrl}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='🧸';" />`
           : `🧸`;
 
         const minPrice = Math.min(...group.variants.map(v => v.price));
@@ -1702,8 +1712,9 @@
       document.getElementById("colorModalTitle").textContent = toyName;
       document.getElementById("colorModalOptions").innerHTML = variants.map(v => {
         const inCart = toyCart[v.id] || 0;
-        const imgTag = v.photoUrl
-          ? `<img src="${v.photoUrl}" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; margin-right: 10px;" />`
+        const vUrl = normalizeImgUrl(v.photoUrl);
+        const imgTag = vUrl
+          ? `<img src="${vUrl}" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; margin-right: 10px;" onerror="this.style.display='none'" />`
           : `<span style="font-size: 22px; margin-right: 10px;">🧸</span>`;
 
         return `
@@ -1814,7 +1825,7 @@
         .map(i => `${i.name}${i.color ? " (" + i.color + ")" : ""} × ${i.qty} шт`)
         .join(", ");
 
-      const qrDataUrl = localStorage.getItem(KASPI_QR_KEY);
+      const qrDataUrl = normalizeImgUrl(localStorage.getItem(KASPI_QR_KEY));
       const imgWrap = document.getElementById("qrModalImgContainer");
       if (qrDataUrl) {
         imgWrap.innerHTML = `<img src="${qrDataUrl}" alt="Kaspi QR" />`;
@@ -2038,9 +2049,13 @@
           const w = img.width * ratio;
           const h = img.height * ratio;
           ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-          localStorage.setItem(KASPI_QR_KEY, canvas.toDataURL("image/jpeg", 0.85));
-          document.getElementById("qrSavedStatus").textContent = "✅ Kaspi QR сохранен на устройстве";
-          showToast("✅ Фото Kaspi QR загружено");
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          localStorage.setItem(KASPI_QR_KEY, dataUrl);
+          shift.pendingQueue.push({ action: "save_kaspi_qr", qrBase64: dataUrl });
+          saveShift();
+          flushQueueToGoogle();
+          document.getElementById("qrSavedStatus").textContent = "✅ Kaspi QR сохранен и отправлен на все телефоны";
+          showToast("✅ Kaspi QR загружен для всех устройств");
         };
         img.src = e.target.result;
       };
@@ -2086,14 +2101,24 @@
     async function syncToysFromGoogle(notify) {
       if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("https://")) return;
       try {
-        const resp = await fetch(GOOGLE_SCRIPT_URL);
+        const resp = await fetch(GOOGLE_SCRIPT_URL + "?t=" + Date.now());
         const json = await resp.json();
-        if (json.status === "ok" && Array.isArray(json.items) && json.items.length > 0) {
-          toyStock = json.items;
-          saveToyData();
-          populateExistingToysDropdown();
-          renderToysCatalog();
-          if (notify) showToast("✅ Каталог игрушек синхронизирован");
+        if (json.status === "ok") {
+          if (Array.isArray(json.items)) {
+            toyStock = json.items;
+            saveToyData();
+            populateExistingToysDropdown();
+            renderToysCatalog();
+            if (document.getElementById("toy-panel-stock").style.display !== "none") {
+              renderToyStockAndStats();
+            }
+          }
+          if (json.kaspiQrUrl) {
+            localStorage.setItem(KASPI_QR_KEY, json.kaspiQrUrl);
+            const st = document.getElementById("qrSavedStatus");
+            if (st) st.textContent = "✅ Kaspi QR синхронизирован с Google";
+          }
+          if (notify) showToast("✅ Каталог и QR обновлены");
         }
       } catch (e) {}
     }
@@ -2427,7 +2452,7 @@
       document.getElementById(`tab-${tabName}`).classList.add("active");
       document.getElementById(`nav-${tabName}`).classList.add("active");
       if (tabName === "services") { updateRecentKidsChips(); updateServiceCountersUI(); renderTimersUI(); }
-      else if (tabName === "toys") { renderToysCatalog(); renderToyCart(); renderToyStockAndStats(); }
+      else if (tabName === "toys") { renderToysCatalog(); renderToyCart(); renderToyStockAndStats(); syncToysFromGoogle(false); }
       else if (tabName === "report") renderReportTab();
     }
 
