@@ -739,7 +739,13 @@
           </div>
         </div>
 
-        <div class="section-label">2. Тариф</div>
+        <div class="section-label">
+          <span>2. Режим дня и тариф</span>
+        </div>
+        <div class="rep-switch two-tabs" style="margin-bottom: 10px;">
+          <button type="button" class="rep-tab-btn active" id="modeWeekdayBtn" onclick="setDayType(false)">🏢 Будни (2 500 тг)</button>
+          <button type="button" class="rep-tab-btn" id="modeHolidayBtn" onclick="setDayType(true)">🎉 Выходной / Праздник (3 000 тг)</button>
+        </div>
         <div class="tariff-grid" id="tariffGrid"></div>
 
         <div id="banquetAmountBox" style="display: none; margin-bottom: 12px;">
@@ -958,11 +964,12 @@
 
         <pre class="report-pre" id="reportPreview"></pre>
 
-        <div class="section-label">Скачать готовые PDF-бланки прямо в Telegram-чат</div>
+        <div class="section-label">Скачать готовые PDF-бланки в Telegram или напрямую</div>
         <div class="print-btns-grid">
           <button type="button" class="action-btn dark" onclick="requestPdfInTelegram('pdf_blank2')">📄 PDF Бланк №2</button>
           <button type="button" class="action-btn indigo" onclick="requestPdfInTelegram('pdf_blank3')">📄 PDF Бланк №3</button>
         </div>
+        <div id="pdfResultBox" style="display: none; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px;"></div>
 
         <button type="button" class="action-btn success" onclick="sendReportToTelegramNow()">📤 Отправить 3 текстовых отчета в Telegram</button>
         <button type="button" class="action-btn primary" onclick="copyReport()">📋 Скопировать выбранный отчет</button>
@@ -1049,7 +1056,9 @@
     const todayStr = now.toLocaleDateString("ru-RU");
     const shortDateStr = todayStr.slice(0, 5);
     document.getElementById("todayDateLabel").textContent = todayStr;
-    let isWeekend = (now.getDay() === 0 || now.getDay() === 6);
+    const DAY_MODE_KEY = "kassa_day_mode_" + todayStr;
+    const savedDayMode = localStorage.getItem(DAY_MODE_KEY);
+    let isWeekend = savedDayMode !== null ? (savedDayMode === "1") : (now.getDay() === 0 || now.getDay() === 6);
 
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
     const tgUserId = tgUser ? String(tgUser.id) : "default_local";
@@ -1238,17 +1247,26 @@
 
     function updateDayToggleUI() {
       const btn = document.getElementById("dayTypeBtn");
-      btn.textContent = isWeekend ? "Выходные" : "Будни";
+      btn.textContent = isWeekend ? "Праздник / Вых" : "Будни";
       btn.classList.toggle("weekend", isWeekend);
+      const wBtn = document.getElementById("modeWeekdayBtn");
+      const hBtn = document.getElementById("modeHolidayBtn");
+      if (wBtn) wBtn.classList.toggle("active", !isWeekend);
+      if (hBtn) hBtn.classList.toggle("active", isWeekend);
       renderTariffs();
       updateGamePayLabels();
     }
 
-    function toggleDayType() {
+    function setDayType(holidayMode) {
       haptic("medium");
-      isWeekend = !isWeekend;
+      isWeekend = !!holidayMode;
+      localStorage.setItem(DAY_MODE_KEY, isWeekend ? "1" : "0");
       updateDayToggleUI();
-      showToast(isWeekend ? "Тарифы выходного дня" : "Тарифы буднего дня");
+      showToast(isWeekend ? "🎉 Включен праздничный / выходной прайс" : "🏢 Включен будний прайс");
+    }
+
+    function toggleDayType() {
+      setDayType(!isWeekend);
     }
 
     function renderTariffs() {
@@ -2209,14 +2227,16 @@
         return;
       }
       haptic("medium");
-      showToast("⏳ Генерируем PDF и отправляем в Telegram...");
+      const box = document.getElementById("pdfResultBox");
+      box.style.display = "block";
+      box.innerHTML = "⏳ Формируем PDF-бланк в Google...";
+
       const adminName = document.getElementById("adminNameInput").value.trim();
       const fallbackStats = computeDetailedStats();
 
       try {
-        await fetch(GOOGLE_SCRIPT_URL, {
+        const resp = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: pdfAction,
@@ -2225,9 +2245,24 @@
             fallbackStats: fallbackStats
           })
         });
-        showToast("✅ PDF-файл отправлен в Telegram!");
+        const json = await resp.json();
+        if (json.status === "ok") {
+          let htmlMsg = "";
+          if (json.telegramSent) {
+            htmlMsg += `<div style="color: var(--cash); font-weight: 700; margin-bottom: 6px;">✅ PDF отправлен в чат Telegram!</div>`;
+          } else {
+            htmlMsg += `<div style="color: var(--danger); font-weight: 700; margin-bottom: 6px;">⚠️ В Telegram не ушло: ${json.telegramError || "проверьте BOT_TOKEN / CHAT_ID"}</div>`;
+          }
+          if (json.pdfUrl) {
+            htmlMsg += `<a href="${json.pdfUrl}" target="_blank" style="display: block; text-align: center; background: var(--primary); color: #fff; text-decoration: none; font-weight: 700; padding: 10px; border-radius: 8px;">📥 Открыть / Скачать PDF напрямую</a>`;
+          }
+          box.innerHTML = htmlMsg;
+          showToast(json.telegramSent ? "✅ PDF отправлен в Telegram!" : "PDF готов — скачайте по ссылке");
+        } else {
+          box.innerHTML = `<div style="color: var(--danger); font-weight: 700;">Ошибка сервера: ${json.message || "неизвестная ошибка"}</div>`;
+        }
       } catch (e) {
-        showToast("Ошибка сети при отправке PDF");
+        box.innerHTML = `<div style="color: var(--danger); font-weight: 700;">Не удалось получить ответ от Google Apps Script. Убедитесь, что в Apps Script выпущена «Новая версия» с доступом «Все».</div>`;
       }
     }
 
@@ -2237,18 +2272,32 @@
         return;
       }
       haptic("medium");
-      showToast("⏳ Отправляем все 3 отчета в Telegram...");
+      const box = document.getElementById("pdfResultBox");
+      box.style.display = "block";
+      box.innerHTML = "⏳ Отправляем 3 текстовых отчета в Telegram...";
+
       const adminName = document.getElementById("adminNameInput").value.trim();
+      const fallbackStats = computeDetailedStats();
       try {
-        await fetch(GOOGLE_SCRIPT_URL, {
+        const resp = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "report", adminName: adminName })
+          body: JSON.stringify({
+            action: "report",
+            adminName: adminName,
+            isWeekend: isWeekend,
+            fallbackStats: fallbackStats
+          })
         });
-        showToast("✅ Текстовые отчеты отправлены в Telegram");
+        const json = await resp.json();
+        if (json.status === "ok") {
+          box.innerHTML = `<div style="color: var(--cash); font-weight: 700;">✅ Все 3 отчета отправлены в чат Telegram!</div>`;
+          showToast("✅ Отчеты отправлены в Telegram");
+        } else {
+          box.innerHTML = `<div style="color: var(--danger); font-weight: 700;">⚠️ Ошибка: ${json.message}</div>`;
+        }
       } catch (e) {
-        showToast("Ошибка сети при отправке");
+        box.innerHTML = `<div style="color: var(--danger); font-weight: 700;">Ошибка связи с Google Apps Script (проверьте Новую версию развертывания).</div>`;
       }
     }
 
