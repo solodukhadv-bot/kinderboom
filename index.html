@@ -590,7 +590,7 @@
       background: var(--card);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       z-index: 30;
     }
 
@@ -696,6 +696,74 @@
       border-color: var(--primary);
       background: var(--primary-soft);
     }
+
+    /* Табель операторов */
+    .op-stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .op-progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .op-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+    .op-progress-fill.done { background: var(--cash); }
+    .op-progress-fill.over { background: #d97706; }
+    .op-shift-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 1fr 48px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .op-shift-row input[type="time"] {
+      height: 40px;
+      padding: 0 6px;
+      font-size: 13.5px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      width: 100%;
+    }
+    .tabel-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .tabel-mini-table th, .tabel-mini-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 3px;
+      text-align: center;
+    }
+    .tabel-mini-table tr.wknd { background: #fffbeb; }
+    .tabel-mini-table tr.holiday { background: #fee2e2; }
+    .tabel-mini-table tr.holiday td:first-child { color: #b91c1c; }
+    .holiday-warn {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .holiday-warn.visible { display: block; }
+
+    .tabel-mini-table th { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -934,6 +1002,124 @@
       </div>
     </div>
 
+    <!-- ВКЛАДКА: ТАБЕЛЬ ОПЕРАТОРОВ -->
+    <div class="tab-panel" id="tab-tabel">
+      <div class="rep-switch">
+        <button type="button" class="rep-tab-btn active" id="tabelSubStatsBtn" onclick="setTabelSubTab('stats')">📊 Сводка</button>
+        <button type="button" class="rep-tab-btn" id="tabelSubEditBtn" onclick="setTabelSubTab('edit')">🗓 Смены</button>
+        <button type="button" class="rep-tab-btn" id="tabelSubShareBtn" onclick="setTabelSubTab('share')">📤 График</button>
+      </div>
+
+      <!-- Подвкладка: Сводка часов по операторам -->
+      <div id="tabel-panel-stats">
+        <div class="card">
+          <div class="section-label">
+            <span id="tabelMonthTitle">Табель — Январь 2027</span>
+            <button type="button" class="chip-btn" onclick="syncTabelFromGoogle(true)" style="padding: 3px 8px; font-size: 11px;">🔄 Обновить</button>
+          </div>
+          <div class="summary-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="sum-box">
+              <div class="sum-box-label">Общая норма</div>
+              <div class="sum-box-val" id="tabelTotalNormVal">760 ч</div>
+            </div>
+            <div class="sum-box">
+              <div class="sum-box-label">На 1 оператора</div>
+              <div class="sum-box-val" id="tabelPerOpNormVal">152 ч</div>
+            </div>
+            <div class="sum-box">
+              <div class="sum-box-label">Факт всего</div>
+              <div class="sum-box-val" style="color: var(--cash);" id="tabelAllFactVal">0 ч</div>
+            </div>
+          </div>
+
+          <div id="tabelOperatorsStatsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Месяц и норма (Google Таблица)</div>
+          <div class="input-row two-col">
+            <select id="tabelMonthSelect">
+              <option value="1">Январь</option><option value="2">Февраль</option><option value="3">Март</option>
+              <option value="4">Апрель</option><option value="5">Май</option><option value="6">Июнь</option>
+              <option value="7">Июль</option><option value="8">Август</option><option value="9">Сентябрь</option>
+              <option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option>
+            </select>
+            <input type="number" inputmode="numeric" id="tabelYearInput" placeholder="Год (2027)" />
+          </div>
+          <div class="input-row two-col">
+            <input type="number" inputmode="numeric" id="tabelNormInput" placeholder="Общая норма (760)" />
+            <button type="button" class="action-btn primary" style="margin: 0; height: 46px;" onclick="saveTabelSettings()">💾 Применить</button>
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/1SLfP7xCvWzSJ8ujw-6aTRJug1EnroSdXEZRMEPwc8TA/edit" target="_blank" style="display: block; text-align: center; font-size: 12.5px; color: var(--primary); font-weight: 700; margin-top: 8px; text-decoration: none;">
+            🔗 Открыть полную Google Таблицу табеля
+          </a>
+        </div>
+      </div>
+
+      <!-- Подвкладка: Редактирование смен План / Факт -->
+      <div id="tabel-panel-edit" style="display: none;">
+        <div class="card">
+          <div class="rep-switch two-tabs" style="margin-bottom: 10px;">
+            <button type="button" class="rep-tab-btn active" id="tabelModePlanBtn" onclick="setTabelMode('plan')">📋 План (график)</button>
+            <button type="button" class="rep-tab-btn" id="tabelModeFactBtn" onclick="setTabelMode('fact')">✅ Факт (отработано)</button>
+          </div>
+
+          <div class="input-row two-col" style="margin-bottom: 10px;">
+            <select id="tabelDaySelect" onchange="renderTabelDayEditor()"></select>
+            <div style="display: flex; align-items: center; justify-content: center; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; font-weight: 700; font-size: 13px;" id="tabelDayBadge">—</div>
+          </div>
+
+          <div class="holiday-warn" id="tabelHolidayWarn"></div>
+
+          <div class="chips-wrap" style="margin-bottom: 10px;">
+            <button type="button" class="chip-btn" id="tabelHolidayToggleBtn" onclick="toggleCurrentDayKzHoliday()">🇰🇿 Отметить праздник РК</button>
+            <button type="button" class="chip-btn" onclick="applyQuickPresetAll('14:00','21:00')">Всем 14–21 (7ч)</button>
+            <button type="button" class="chip-btn" onclick="applyQuickPresetAll('10:00','22:00')">Всем 10–22 (12ч)</button>
+            <button type="button" class="chip-btn" onclick="applyQuickPresetAll('','')">Очистить день</button>
+          </div>
+
+          <div id="tabelDayEditorRows"></div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin: 10px 0;">
+            <span>Операторов в смене: <span id="tabelDayOpCount">0</span></span>
+            <span>Часов за день: <span id="tabelDayHoursSum">0</span> ч</span>
+          </div>
+
+          <button type="button" class="action-btn success" onclick="saveTabelDayToGoogle()">💾 Сохранить день в Google Таблицу</button>
+        </div>
+
+        <div class="card" style="overflow-x: auto;">
+          <div class="section-label">Обзор месяца (<span id="tabelGridModeLabel">План</span>)</div>
+          <table class="tabel-mini-table" id="tabelMonthGrid"></table>
+        </div>
+      </div>
+      <!-- Подвкладка: Готовый график для отправки операторам -->
+      <div id="tabel-panel-share" style="display: none;">
+        <div class="card">
+          <div class="section-label">Готовый график для операторов</div>
+          <div class="input-row two-col" style="margin-bottom: 10px;">
+            <select id="tabelShareTargetSelect" onchange="renderTabelSharePreview()">
+              <option value="all">👥 Общий график (все операторы)</option>
+            </select>
+            <select id="tabelShareModeSelect" onchange="renderTabelSharePreview()">
+              <option value="plan">📋 По плану</option>
+              <option value="fact">✅ По факту</option>
+            </select>
+          </div>
+          <pre class="report-pre" id="tabelSharePreview" style="max-height: 360px; overflow-y: auto;"></pre>
+          <div class="print-btns-grid">
+            <button type="button" class="action-btn primary" onclick="copyTabelSchedule()">📋 Скопировать</button>
+            <button type="button" class="action-btn success" onclick="sendTabelScheduleToTelegram()">📤 В Telegram</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-label">🇰🇿 Праздники РК в этом месяце</div>
+          <div id="tabelHolidaysList" style="font-size: 13px; line-height: 1.55;"></div>
+        </div>
+      </div>
+
+    </div>
+
     <!-- ВКЛАДКА 4: ИТОГИ ОСНОВНОЙ КАССЫ -->
     <div class="tab-panel" id="tab-report">
       <div class="card">
@@ -1034,6 +1220,11 @@
       <span class="nav-icon">🧸</span>
       <span>Игрушки</span>
       <span class="nav-sub" id="navToysBadge"></span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-tabel" onclick="switchTab('tabel')">
+      <span class="nav-icon">🗓</span>
+      <span>Табель</span>
+      <span class="nav-sub" id="navTabelBadge"></span>
     </button>
     <button type="button" class="nav-btn" id="nav-report" onclick="switchTab('report')">
       <span class="nav-icon">📊</span>
@@ -2502,8 +2693,506 @@
       document.getElementById(`nav-${tabName}`).classList.add("active");
       if (tabName === "services") { updateRecentKidsChips(); updateServiceCountersUI(); renderTimersUI(); }
       else if (tabName === "toys") { renderToysCatalog(); renderToyCart(); renderToyStockAndStats(); syncToysFromGoogle(false); }
+      else if (tabName === "tabel") { renderTabelAll(); syncTabelFromGoogle(false); }
       else if (tabName === "report") renderReportTab();
     }
+
+
+    // =========================================================================
+    // МОДУЛЬ 4: ТАБЕЛЬ РАБОТЫ ОПЕРАТОРОВ (Синхронизация с отдельной таблицей)
+    // =========================================================================
+    const TABEL_CACHE_KEY = "kassa_tabel_cache_v1";
+    const TABEL_CUSTOM_HOL_KEY = "kassa_tabel_custom_holidays_v1";
+    const MONTH_NAMES = ["","Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+    // Фиксированные государственные праздники Казахстана (ДД.ММ)
+    const KZ_HOLIDAYS_FIXED = {
+      "01.01": "Новый год",
+      "02.01": "Новый год",
+      "07.01": "Православное Рождество",
+      "08.03": "Международный женский день",
+      "21.03": "Наурыз мейрамы",
+      "22.03": "Наурыз мейрамы",
+      "23.03": "Наурыз мейрамы",
+      "01.05": "День единства народа РК",
+      "07.05": "День защитника Отечества",
+      "09.05": "День Победы",
+      "06.07": "День Столицы",
+      "30.08": "День Конституции РК",
+      "25.10": "День Республики",
+      "16.12": "День Независимости РК"
+    };
+    let customKzHolidays = JSON.parse(localStorage.getItem(TABEL_CUSTOM_HOL_KEY)) || {};
+    let tabelMode = "plan";
+
+    function getDayMonthKey(dayNum, monthNum) {
+      return ("0" + dayNum).slice(-2) + "." + ("0" + monthNum).slice(-2);
+    }
+
+    function getKzHolidayName(dayObj) {
+      const m = Number(tabelData.month || 1);
+      const y = Number(tabelData.year || 2027);
+      const d = Number(dayObj.day || 1);
+      const dm = getDayMonthKey(d, m);
+      const fullKey = `${dm}.${y}`;
+      if (customKzHolidays[fullKey] === false) return "";
+      if (typeof customKzHolidays[fullKey] === "string" && customKzHolidays[fullKey]) return customKzHolidays[fullKey];
+      return KZ_HOLIDAYS_FIXED[dm] || "";
+    }
+
+    function toggleCurrentDayKzHoliday() {
+      const dayNum = Number(document.getElementById("tabelDaySelect").value || 1);
+      const m = Number(tabelData.month || 1);
+      const y = Number(tabelData.year || 2027);
+      const dm = getDayMonthKey(dayNum, m);
+      const fullKey = `${dm}.${y}`;
+      const curName = getKzHolidayName({ day: dayNum });
+      if (curName) {
+        customKzHolidays[fullKey] = false;
+        showToast("Снята отметка праздника");
+      } else {
+        customKzHolidays[fullKey] = "Праздник РК";
+        showToast("🇰🇿 День отмечен как праздник РК (нужны все 5 операторов)");
+      }
+      localStorage.setItem(TABEL_CUSTOM_HOL_KEY, JSON.stringify(customKzHolidays));
+      populateTabelDaySelect();
+      renderTabelDayEditor();
+      renderTabelMonthGrid();
+      renderTabelHolidaysList();
+      renderTabelSharePreview();
+    }
+    let tabelData = JSON.parse(localStorage.getItem(TABEL_CACHE_KEY)) || {
+      month: 1,
+      year: 2027,
+      totalNorm: 760,
+      normPerOp: 152,
+      operators: ["Аруна", "Нуридин", "Хатуна", "Аслан", "Алмат"],
+      plan: [],
+      fact: []
+    };
+
+    function calcHoursClient(st, en) {
+      if (!st || !en) return 0;
+      const [sh, sm] = st.split(":").map(Number);
+      const [eh, em] = en.split(":").map(Number);
+      if (isNaN(sh) || isNaN(eh)) return 0;
+      let sMin = sh * 60 + (sm || 0);
+      let eMin = eh * 60 + (em || 0);
+      if (eMin < sMin) eMin += 24 * 60;
+      return Math.round(((eMin - sMin) / 60) * 10) / 10;
+    }
+
+    function setTabelSubTab(sub) {
+      haptic("light");
+      document.getElementById("tabelSubStatsBtn").classList.toggle("active", sub === "stats");
+      document.getElementById("tabelSubEditBtn").classList.toggle("active", sub === "edit");
+      document.getElementById("tabelSubShareBtn").classList.toggle("active", sub === "share");
+      document.getElementById("tabel-panel-stats").style.display = sub === "stats" ? "block" : "none";
+      document.getElementById("tabel-panel-edit").style.display = sub === "edit" ? "block" : "none";
+      document.getElementById("tabel-panel-share").style.display = sub === "share" ? "block" : "none";
+      if (sub === "edit") {
+        populateTabelDaySelect();
+        renderTabelDayEditor();
+        renderTabelMonthGrid();
+      } else if (sub === "share") {
+        populateTabelShareTargets();
+        renderTabelSharePreview();
+        renderTabelHolidaysList();
+      } else {
+        renderTabelStats();
+      }
+    }
+
+    function setTabelMode(mode) {
+      haptic("light");
+      tabelMode = mode;
+      document.getElementById("tabelModePlanBtn").classList.toggle("active", mode === "plan");
+      document.getElementById("tabelModeFactBtn").classList.toggle("active", mode === "fact");
+      document.getElementById("tabelGridModeLabel").textContent = mode === "fact" ? "Факт" : "План";
+      renderTabelDayEditor();
+      renderTabelMonthGrid();
+      populateTabelShareTargets();
+      renderTabelSharePreview();
+      renderTabelHolidaysList();
+    }
+
+    async function syncTabelFromGoogle(notify) {
+      if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("https://")) return;
+      try {
+        const resp = await fetch(GOOGLE_SCRIPT_URL + "?action=tabel&t=" + Date.now());
+        const json = await resp.json();
+        if (json.status === "ok") {
+          tabelData = json;
+          localStorage.setItem(TABEL_CACHE_KEY, JSON.stringify(tabelData));
+          renderTabelAll();
+          if (notify) showToast("✅ Табель синхронизирован");
+        }
+      } catch (e) {
+        if (notify) showToast("Не удалось загрузить табель (проверьте Новую версию Apps Script)");
+      }
+    }
+
+    function renderTabelAll() {
+      document.getElementById("tabelMonthTitle").textContent = `Табель — ${MONTH_NAMES[tabelData.month] || ""} ${tabelData.year}`;
+      document.getElementById("tabelMonthSelect").value = String(tabelData.month || 1);
+      document.getElementById("tabelYearInput").value = tabelData.year || 2027;
+      document.getElementById("tabelNormInput").value = tabelData.totalNorm || 760;
+      renderTabelStats();
+      populateTabelDaySelect();
+      renderTabelDayEditor();
+      renderTabelMonthGrid();
+    }
+
+    function getOpTotals() {
+      const planHrs = [0,0,0,0,0];
+      const factHrs = [0,0,0,0,0];
+      const factDays = [0,0,0,0,0];
+      (tabelData.plan || []).forEach(d => {
+        (d.shifts || []).forEach((s, i) => {
+          if (i < 5) planHrs[i] += Number(s.hours || calcHoursClient(s.start, s.end) || 0);
+        });
+      });
+      (tabelData.fact || []).forEach(d => {
+        (d.shifts || []).forEach((s, i) => {
+          const h = Number(s.hours || calcHoursClient(s.start, s.end) || 0);
+          if (i < 5) {
+            factHrs[i] += h;
+            if (h > 0) factDays[i] += 1;
+          }
+        });
+      });
+      return { planHrs, factHrs, factDays };
+    }
+
+    function renderTabelStats() {
+      const norm = Number(tabelData.normPerOp || (tabelData.totalNorm / 5) || 152);
+      const { planHrs, factHrs, factDays } = getOpTotals();
+      const totalFact = factHrs.reduce((a, b) => a + b, 0);
+
+      document.getElementById("tabelTotalNormVal").textContent = `${tabelData.totalNorm || 760} ч`;
+      document.getElementById("tabelPerOpNormVal").textContent = `${Math.round(norm * 10) / 10} ч`;
+      document.getElementById("tabelAllFactVal").textContent = `${Math.round(totalFact * 10) / 10} ч`;
+      document.getElementById("navTabelBadge").textContent = totalFact > 0 ? `${Math.round(totalFact)} ч` : "";
+
+      const listEl = document.getElementById("tabelOperatorsStatsList");
+      listEl.innerHTML = (tabelData.operators || []).map((name, i) => {
+        const p = Math.round(planHrs[i] * 10) / 10;
+        const f = Math.round(factHrs[i] * 10) / 10;
+        const diff = Math.round((f - norm) * 10) / 10;
+        const pct = Math.min(100, Math.round((f / Math.max(1, norm)) * 100));
+        const fillClass = f > norm ? "over" : (f >= norm ? "done" : "");
+        const diffText = diff >= 0 ? `+${diff} ч (переработка)` : `осталось ${Math.abs(diff)} ч`;
+        return `
+          <div class="op-stat-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 14px;">${name}</strong>
+              <span style="font-size: 12px; font-weight: 700; color: var(--muted);">Смен (факт): ${factDays[i]}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-top: 4px;">
+              <span>План: <strong>${p} ч</strong></span>
+              <span>Факт: <strong style="color: var(--cash);">${f} ч</strong></span>
+              <span style="color: ${diff >= 0 ? '#b45309' : 'var(--muted)'}; font-weight: 600;">${diffText}</span>
+            </div>
+            <div class="op-progress-track">
+              <div class="op-progress-fill ${fillClass}" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function populateTabelDaySelect() {
+      const sel = document.getElementById("tabelDaySelect");
+      const cur = sel.value;
+      const arr = tabelData[tabelMode] || tabelData.plan || [];
+      if (arr.length === 0) {
+        const opts = [];
+        for (let d = 1; d <= 31; d++) opts.push(`<option value="${d}">День ${d}</option>`);
+        sel.innerHTML = opts.join("");
+      } else {
+        sel.innerHTML = arr.map(d => {
+          const hol = getKzHolidayName(d);
+          const mark = hol ? " 🇰🇿" : (d.dayType === "Выходной" ? " 🎉" : "");
+          return `<option value="${d.day}">${d.date} (${d.weekday})${mark}</option>`;
+        }).join("");
+      }
+      if (cur && sel.querySelector(`option[value="${cur}"]`)) sel.value = cur;
+    }
+
+    function renderTabelDayEditor() {
+      const dayNum = Number(document.getElementById("tabelDaySelect").value || 1);
+      const arr = tabelData[tabelMode] || [];
+      let dayObj = arr.find(d => d.day === dayNum);
+      if (!dayObj) {
+        dayObj = { day: dayNum, date: "", weekday: "", dayType: "", shifts: [0,1,2,3,4].map(() => ({start:"",end:"",hours:0})) };
+      }
+
+      const holName = getKzHolidayName(dayObj);
+      const badge = document.getElementById("tabelDayBadge");
+      badge.textContent = holName ? `🇰🇿 Праздник (${dayObj.weekday})` : (dayObj.dayType ? `${dayObj.dayType} (${dayObj.weekday})` : `День ${dayNum}`);
+      badge.style.background = holName ? "#fee2e2" : (dayObj.dayType === "Выходной" ? "#fef3c7" : "#f8fafc");
+      const hBtn = document.getElementById("tabelHolidayToggleBtn");
+      if (hBtn) hBtn.textContent = holName ? "🇰🇿 Убрать праздник" : "🇰🇿 Отметить праздник РК";
+
+      const rowsEl = document.getElementById("tabelDayEditorRows");
+      rowsEl.innerHTML = (tabelData.operators || []).map((name, i) => {
+        const sh = (dayObj.shifts && dayObj.shifts[i]) ? dayObj.shifts[i] : { start: "", end: "", hours: 0 };
+        const h = calcHoursClient(sh.start, sh.end);
+        return `
+          <div class="op-shift-row">
+            <strong style="font-size: 13px; overflow: hidden; text-overflow: ellipsis;">${name}</strong>
+            <input type="time" id="tStart_${i}" value="${sh.start || ""}" onchange="recalcTabelEditorTotals()" />
+            <input type="time" id="tEnd_${i}" value="${sh.end || ""}" onchange="recalcTabelEditorTotals()" />
+            <span id="tHrs_${i}" style="font-size: 12px; font-weight: 700; text-align: right;">${h > 0 ? h + "ч" : "—"}</span>
+          </div>
+        `;
+      }).join("");
+      recalcTabelEditorTotals();
+    }
+
+    function recalcTabelEditorTotals() {
+      let opCnt = 0;
+      let hrsSum = 0;
+      for (let i = 0; i < 5; i++) {
+        const st = document.getElementById("tStart_" + i)?.value || "";
+        const en = document.getElementById("tEnd_" + i)?.value || "";
+        const h = calcHoursClient(st, en);
+        const hEl = document.getElementById("tHrs_" + i);
+        if (hEl) hEl.textContent = h > 0 ? h + "ч" : "—";
+        if (h > 0) { opCnt++; hrsSum += h; }
+      }
+      document.getElementById("tabelDayOpCount").textContent = opCnt;
+      document.getElementById("tabelDayHoursSum").textContent = Math.round(hrsSum * 10) / 10;
+      const dayNum = Number(document.getElementById("tabelDaySelect").value || 1);
+      const warnEl = document.getElementById("tabelHolidayWarn");
+      if (warnEl) {
+        const holName = getKzHolidayName({ day: dayNum });
+        if (holName && opCnt < 5) {
+          warnEl.textContent = `🇰🇿 ${holName}: по гос. празднику РК должны выйти все 5 операторов (сейчас: ${opCnt}/5).`;
+          warnEl.classList.add("visible");
+        } else {
+          warnEl.classList.remove("visible");
+        }
+      }
+    }
+
+    function applyQuickPresetAll(st, en) {
+      haptic("light");
+      for (let i = 0; i < 5; i++) {
+        const sEl = document.getElementById("tStart_" + i);
+        const eEl = document.getElementById("tEnd_" + i);
+        if (sEl) sEl.value = st;
+        if (eEl) eEl.value = en;
+      }
+      recalcTabelEditorTotals();
+    }
+
+    async function saveTabelDayToGoogle() {
+      const dayNum = Number(document.getElementById("tabelDaySelect").value || 1);
+      const shifts = [];
+      for (let i = 0; i < 5; i++) {
+        const st = document.getElementById("tStart_" + i)?.value || "";
+        const en = document.getElementById("tEnd_" + i)?.value || "";
+        shifts.push({ start: st, end: en, hours: calcHoursClient(st, en) });
+      }
+
+      // Обновляем локально
+      const arr = tabelData[tabelMode] || [];
+      const found = arr.find(d => d.day === dayNum);
+      if (found) found.shifts = shifts;
+      localStorage.setItem(TABEL_CACHE_KEY, JSON.stringify(tabelData));
+      renderTabelStats();
+      renderTabelMonthGrid();
+
+      haptic("medium");
+      showToast("⏳ Сохраняем смену в таблицу...");
+      try {
+        const resp = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "tabel_save_day",
+            mode: tabelMode,
+            day: dayNum,
+            shifts: shifts
+          })
+        });
+        const json = await resp.json();
+        if (json.status === "ok") showToast(`✅ Сохранено (${tabelMode === "fact" ? "Факт" : "План"}, день ${dayNum})`);
+        else showToast("⚠️ " + (json.message || "Ошибка сохранения"));
+      } catch (e) {
+        showToast("Ошибка сети при сохранении табеля");
+      }
+    }
+
+    async function saveTabelSettings() {
+      const month = Number(document.getElementById("tabelMonthSelect").value || 1);
+      const year = Number(document.getElementById("tabelYearInput").value || 2027);
+      const totalNorm = Number(document.getElementById("tabelNormInput").value || 760);
+      haptic("medium");
+      showToast("⏳ Обновляем параметры месяца...");
+      try {
+        const resp = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "tabel_set_settings", month, year, totalNorm })
+        });
+        const json = await resp.json();
+        if (json.status === "ok") {
+          await syncTabelFromGoogle(false);
+          showToast("✅ Параметры месяца обновлены");
+        }
+      } catch (e) {
+        showToast("Ошибка обновления настроек");
+      }
+    }
+
+    function renderTabelMonthGrid() {
+      const tbl = document.getElementById("tabelMonthGrid");
+      const ops = tabelData.operators || [];
+      const arr = tabelData[tabelMode] || [];
+      let head = `<tr><th>День</th>` + ops.map(n => `<th>${n.slice(0,5)}</th>`).join("") + `<th>Итог</th></tr>`;
+      let body = arr.map(d => {
+        const hol = getKzHolidayName(d);
+        const wk = hol ? "holiday" : (d.dayType === "Выходной" ? "wknd" : "");
+        let sum = 0;
+        const cells = ops.map((_, i) => {
+          const sh = (d.shifts && d.shifts[i]) ? d.shifts[i] : { start: "", end: "", hours: 0 };
+          const h = Number(sh.hours || calcHoursClient(sh.start, sh.end) || 0);
+          sum += h;
+          return `<td>${h > 0 ? h : "·"}</td>`;
+        }).join("");
+        return `<tr class="${wk}" onclick="document.getElementById('tabelDaySelect').value='${d.day}'; renderTabelDayEditor();"><td style="font-weight:700;">${hol ? "🇰🇿 " : ""}${d.day} ${d.weekday}</td>${cells}<td style="font-weight:700;">${sum > 0 ? sum : ""}</td></tr>`;
+      }).join("");
+      tbl.innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+    }
+
+
+
+    function populateTabelShareTargets() {
+      const sel = document.getElementById("tabelShareTargetSelect");
+      if (!sel) return;
+      const cur = sel.value || "all";
+      const opts = [`<option value="all">👥 Общий график (все операторы)</option>`];
+      (tabelData.operators || []).forEach((name, idx) => {
+        opts.push(`<option value="${idx}">👤 ${name} (личный график)</option>`);
+      });
+      sel.innerHTML = opts.join("");
+      if (sel.querySelector(`option[value="${cur}"]`)) sel.value = cur;
+    }
+
+    function renderTabelHolidaysList() {
+      const el = document.getElementById("tabelHolidaysList");
+      if (!el) return;
+      const arr = tabelData.plan || [];
+      const hols = arr.filter(d => !!getKzHolidayName(d));
+      if (hols.length === 0) {
+        el.innerHTML = `<div style="color: var(--muted);">В этом месяце нет отмеченных гос. праздников РК. При необходимости (например, Курбан-айт) отметьте день на вкладке «Смены».</div>`;
+        return;
+      }
+      el.innerHTML = hols.map(d => {
+        const nm = getKzHolidayName(d);
+        const cnt = (d.shifts || []).filter(sh => Number(sh.hours || calcHoursClient(sh.start, sh.end) || 0) > 0).length;
+        return `<div>• <strong>${d.date} (${d.weekday})</strong> — ${nm} <span style="color: ${cnt >= 5 ? 'var(--cash)' : 'var(--danger)'}; font-weight:700;">[${cnt}/5]</span></div>`;
+      }).join("");
+    }
+
+    function buildTabelScheduleText() {
+      const target = document.getElementById("tabelShareTargetSelect")?.value || "all";
+      const mode = document.getElementById("tabelShareModeSelect")?.value || "plan";
+      const modeLabel = mode === "fact" ? "ФАКТ" : "ПЛАН";
+      const mName = MONTH_NAMES[tabelData.month] || "";
+      const ops = tabelData.operators || [];
+      const arr = tabelData[mode] || [];
+
+      if (target === "all") {
+        let lines = [`📅 ГРАФИК РАБОТЫ — ${mName} ${tabelData.year} (${modeLabel})`, ""];
+        const totals = [0,0,0,0,0];
+        arr.forEach(d => {
+          const hol = getKzHolidayName(d);
+          const working = [];
+          ops.forEach((opName, i) => {
+            const sh = (d.shifts && d.shifts[i]) ? d.shifts[i] : { start: "", end: "", hours: 0 };
+            const h = Number(sh.hours || calcHoursClient(sh.start, sh.end) || 0);
+            if (h > 0) {
+              totals[i] += h;
+              const tm = (sh.start && sh.end) ? ` ${sh.start}–${sh.end}` : ` ${h}ч`;
+              working.push(`${opName}${tm}`);
+            }
+          });
+          if (working.length > 0 || hol) {
+            const tag = hol ? ` 🇰🇿 ${hol}` : (d.dayType === "Выходной" ? " (выходной)" : "");
+            lines.push(`${d.date} ${d.weekday}${tag}:`);
+            lines.push(working.length > 0 ? "  " + working.join(", ") : "  ⚠️ Не назначены (нужны все 5!)");
+          }
+        });
+        lines.push("", "ИТОГО ЧАСОВ:");
+        ops.forEach((n, i) => {
+          lines.push(`• ${n}: ${Math.round(totals[i] * 10) / 10} ч`);
+        });
+        return lines.join("
+");
+      } else {
+        const opIdx = Number(target);
+        const opName = ops[opIdx] || "Оператор";
+        let lines = [`👤 ${opName}, твой график работы на ${mName} ${tabelData.year} (${modeLabel}):`, ""];
+        let totalHrs = 0;
+        let shiftCnt = 0;
+        arr.forEach(d => {
+          const sh = (d.shifts && d.shifts[opIdx]) ? d.shifts[opIdx] : { start: "", end: "", hours: 0 };
+          const h = Number(sh.hours || calcHoursClient(sh.start, sh.end) || 0);
+          if (h > 0) {
+            shiftCnt++;
+            totalHrs += h;
+            const hol = getKzHolidayName(d);
+            const tag = hol ? ` 🇰🇿 ${hol}` : (d.dayType === "Выходной" ? " (выходной)" : "");
+            const tm = (sh.start && sh.end) ? `${sh.start}–${sh.end}` : "";
+            lines.push(`• ${d.date} (${d.weekday})${tag}: ${tm} (${h} ч)`);
+          }
+        });
+        if (shiftCnt === 0) {
+          lines.push("Смены пока не назначены.");
+        } else {
+          lines.push("", `Всего смен: ${shiftCnt}`, `Итого часов: ${Math.round(totalHrs * 10) / 10} ч`);
+        }
+        return lines.join("
+");
+      }
+    }
+
+    function renderTabelSharePreview() {
+      const pre = document.getElementById("tabelSharePreview");
+      if (pre) pre.textContent = buildTabelScheduleText();
+    }
+
+    function copyTabelSchedule() {
+      haptic("medium");
+      navigator.clipboard.writeText(buildTabelScheduleText()).then(() => {
+        showToast("📋 График скопирован — можно отправлять!");
+      });
+    }
+
+    async function sendTabelScheduleToTelegram() {
+      if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith("https://")) {
+        showToast("Сначала вставьте ссылку /exec");
+        return;
+      }
+      haptic("medium");
+      showToast("⏳ Отправляем график в Telegram...");
+      const text = buildTabelScheduleText();
+      try {
+        const resp = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "tabel_send_schedule", text })
+        });
+        const json = await resp.json();
+        if (json.status === "ok") showToast("✅ График отправлен в Telegram!");
+        else showToast("⚠️ " + (json.message || "Ошибка отправки"));
+      } catch (e) {
+        showToast("Ошибка сети при отправке графика");
+      }
+    }
+
 
     setInterval(renderTimersUI, 30000);
 
@@ -2518,6 +3207,7 @@
     updateSyncBadge();
     flushQueueToGoogle();
     syncToysFromGoogle(false);
+    syncTabelFromGoogle(false);
   </script>
 </body>
 </html>
